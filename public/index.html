@@ -1139,11 +1139,11 @@
           <form id="createTreeForm" class="stack-form">
             <label class="field">
               <span>Tên của bạn</span>
-              <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Linh Do, Lan Anh..." required />
+              <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Ngọc Chính, Lan Anh..." required />
             </label>
             <label class="field">
               <span>Tên cây đào (tuỳ chọn)</span>
-              <input type="text" id="treeTitle" maxlength="70" placeholder="Ví dụ: Cây đào nhà Linh Do đón xuân 2027" />
+              <input type="text" id="treeTitle" maxlength="70" placeholder="Ví dụ: Cây đào nhà Chính đón xuân 2027" />
             </label>
             <button type="submit" class="btn btn-primary btn-block" id="createSubmitBtn">
               🌸 Trồng cây đào &amp; lấy link
@@ -1441,10 +1441,15 @@
     </div>
   </div>
 
+  <!-- Trình phát nhạc nền YouTube ẩn -->
+  <div id="ytMusicHost" style="position:fixed;width:1px;height:1px;left:-9999px;bottom:0;overflow:hidden;pointer-events:none;opacity:0;" aria-hidden="true">
+    <div id="ytMusicPlayer"></div>
+  </div>
+
   <!-- Nút bật/tắt nhạc nền xuân -->
-  <button type="button" class="music-fab" id="musicToggleBtn" aria-pressed="false" title="Bật/tắt nhạc nền mùa xuân">
+  <button type="button" class="music-fab" id="musicToggleBtn" aria-pressed="true" title="Bật/tắt nhạc nền mùa xuân">
     <span class="music-icon">🎵</span>
-    <span id="musicLabel">Nhạc xuân: Tắt</span>
+    <span id="musicLabel">Nhạc xuân: Đang tải...</span>
   </button>
 
   <footer class="site-footer">
@@ -1623,64 +1628,106 @@
       requestAnimationFrame(step);
     }
 
-    // ---------- Nhạc nền xuân (Web Audio ngũ cung ấm áp, không phụ thuộc link ngoài) ----------
-    let audioCtx = null;
-    let musicTimer = null;
+    // ---------- Nhạc nền xuân (YouTube IFrame API: M9oKZC7Z6rs) ----------
+    const YT_VIDEO_ID = 'M9oKZC7Z6rs';
+    let ytPlayer = null;
+    let ytReady = false;
+    let userPausedMusic = false;
     let musicPlaying = false;
-    const MELODY = [
-      // Âm giai ngũ cung xuân: C5, D5, E5, G5, A5, C6
-      [523.25, 0.45], [587.33, 0.45], [659.25, 0.65], [783.99, 0.5],
-      [659.25, 0.45], [587.33, 0.45], [523.25, 0.85], [0, 0.3],
-      [659.25, 0.45], [783.99, 0.45], [880.0, 0.65], [1046.5, 0.55],
-      [880.0, 0.45], [783.99, 0.45], [659.25, 0.85], [0, 0.3],
-      [783.99, 0.45], [659.25, 0.45], [587.33, 0.6], [523.25, 0.5],
-      [587.33, 0.45], [659.25, 0.45], [523.25, 1.0], [0, 0.4],
-    ];
-    let noteIdx = 0;
 
-    function playNote(freq, dur) {
-      if (!audioCtx || !freq) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.15);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur * 1.2);
+    const musicBtn = document.getElementById('musicToggleBtn');
+    const musicLabel = document.getElementById('musicLabel');
+
+    function setMusicUI(playing, customText) {
+      musicPlaying = playing;
+      musicBtn.classList.toggle('playing', playing);
+      musicBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      musicLabel.textContent = customText || (playing ? 'Nhạc xuân: Bật' : 'Nhạc xuân: Tắt');
     }
 
-    function toggleMusic() {
-      const btn = document.getElementById('musicToggleBtn');
-      const label = document.getElementById('musicLabel');
-      if (!musicPlaying) {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        musicPlaying = true;
-        btn.classList.add('playing');
-        btn.setAttribute('aria-pressed', 'true');
-        label.textContent = 'Nhạc xuân: Bật';
-        const step = () => {
-          if (!musicPlaying) return;
-          const [freq, dur] = MELODY[noteIdx % MELODY.length];
-          noteIdx += 1;
-          playNote(freq, dur);
-          musicTimer = setTimeout(step, dur * 1000);
-        };
-        step();
-      } else {
-        musicPlaying = false;
-        clearTimeout(musicTimer);
-        btn.classList.remove('playing');
-        btn.setAttribute('aria-pressed', 'false');
-        label.textContent = 'Nhạc xuân: Tắt';
+    function tryPlayYouTube() {
+      if (!ytReady || !ytPlayer || userPausedMusic) return;
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(70);
+        ytPlayer.playVideo();
+      } catch {}
+    }
+
+    // Tự động phát khi người dùng chạm/bấm bất kỳ chỗ nào nếu trình duyệt chặn autoplay
+    function armFirstGesturePlay() {
+      const unlock = () => {
+        if (!userPausedMusic && !musicPlaying) tryPlayYouTube();
+      };
+      document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+      document.addEventListener('touchstart', unlock, { once: true, passive: true });
+      document.addEventListener('keydown', unlock, { once: true, passive: true });
+    }
+
+    window.onYouTubeIframeAPIReady = () => {
+      ytPlayer = new YT.Player('ytMusicPlayer', {
+        height: '1',
+        width: '1',
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          loop: 1,
+          playlist: YT_VIDEO_ID,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            tryPlayYouTube();
+            // Nếu sau 1.2s trình duyệt vẫn chặn autoplay thì nhắc nhẹ chạm để bật
+            setTimeout(() => {
+              if (!musicPlaying && !userPausedMusic) {
+                setMusicUI(false, 'Chạm để bật nhạc');
+              }
+            }, 1200);
+          },
+          onStateChange: (ev) => {
+            if (ev.data === YT.PlayerState.PLAYING) {
+              setMusicUI(true);
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              setMusicUI(false);
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              tryPlayYouTube();
+            }
+          },
+        },
+      });
+    };
+
+    function loadYouTubeAPI() {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!ytReady || !ytPlayer) {
+        setMusicUI(false, 'Đang tải nhạc...');
+        return;
       }
-    }
+      if (musicPlaying) {
+        userPausedMusic = true;
+        ytPlayer.pauseVideo();
+        setMusicUI(false);
+      } else {
+        userPausedMusic = false;
+        tryPlayYouTube();
+      }
+    });
 
-    document.getElementById('musicToggleBtn').addEventListener('click', toggleMusic);
+    armFirstGesturePlay();
+    loadYouTubeAPI();
 
     // ---------- Xuất ảnh Story PNG (9:16) ----------
     function generateStoryImage(treeData) {
