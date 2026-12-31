@@ -1091,6 +1091,250 @@
       }
     }
 
+
+    /* Chọn loại cây (Đào hồng / Mai vàng / Quất cam) */
+    .theme-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-btn {
+      border: 1.5px solid rgba(138, 19, 22, 0.22);
+      background: #fffdf8;
+      color: var(--crimson-deep);
+      border-radius: 12px;
+      padding: 9px 6px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.18s ease;
+    }
+
+    .theme-btn.selected {
+      border-color: var(--crimson-bright);
+      background: #fff0d8;
+      box-shadow: 0 4px 12px rgba(138, 19, 22, 0.16);
+    }
+
+    /* Phố xuân nhỏ */
+    .spring-street {
+      margin-top: 30px;
+      background: rgba(255, 249, 238, 0.94);
+      border: 1.5px solid rgba(179, 125, 21, 0.44);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .street-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .street-head h2 {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      color: var(--crimson-deep);
+      font-size: 1.5rem;
+    }
+
+    .street-tabs {
+      display: inline-grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 6px;
+      background: rgba(138, 19, 22, 0.08);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .street-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .street-tab-btn.active {
+      background: #fff;
+      color: var(--crimson);
+      box-shadow: 0 3px 10px rgba(80, 14, 14, 0.12);
+    }
+
+    .public-trees-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .public-tree-card {
+      background: #fffdf8;
+      border: 1.5px solid rgba(179, 125, 21, 0.34);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .public-tree-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(90, 16, 16, 0.14);
+    }
+
+    .public-tree-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.4rem;
+    }
+
+    .public-tree-title {
+      margin: 0;
+      font-weight: 700;
+      color: var(--crimson-deep);
+      font-size: 0.96rem;
+      line-height: 1.35;
+    }
+
+    .public-tree-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .xongdat-box {
+      text-align: center;
+      padding: 26px 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(142, 21, 24, 0.08), rgba(230, 184, 76, 0.14));
+      border: 1.5px dashed rgba(179, 125, 21, 0.45);
+    }
+
+    .xongdat-icon { font-size: 52px; margin-bottom: 6px; }
+    .xongdat-box h3 { margin: 0 0 8px; font-family: 'Playfair Display', serif; color: var(--crimson-deep); font-size: 1.35rem; }
+    .xongdat-box p { margin: 0 auto 16px; max-width: 460px; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+
+    /* Gieo quẻ tình duyên */
+    .fortune-box {
+      text-align: center;
+      padding: 22px 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #7c1114, #4f090b);
+      color: var(--paper);
+      border: 1.5px solid var(--gold);
+    }
+
+    .fortune-tube {
+      display: inline-block;
+      font-size: 56px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .fortune-tube.shaking { animation: shakeTree 0.55s ease; }
+
+    .fortune-result {
+      max-width: 520px;
+      margin: 16px auto 0;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--gold);
+    }
+
+    .fortune-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: #fff0c7;
+      color: var(--crimson);
+      border: 1px solid var(--gold-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .fortune-text {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      font-weight: 500;
+      color: var(--crimson-deep);
+    }
+
+    /* Bao lì xì Tất niên (gửi riêng cho bản thân năm sau) */
+    .self-note-btn {
+      position: absolute;
+      right: 18%;
+      bottom: 8%;
+      z-index: 12;
+      pointer-events: auto;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid #f7d87c;
+      background: linear-gradient(155deg, #d89b1c, #8c5a08);
+      color: #fff8e6;
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(70, 18, 6, 0.34);
+      transition: transform 0.18s ease;
+    }
+
+    .self-note-btn:hover { transform: translateY(-3px) scale(1.04); }
+    .self-note-btn .sn-icon { font-size: 20px; line-height: 1; }
+
+    /* Chủ cây công khai toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fffdf8;
+      border: 1.5px solid rgba(138, 19, 22, 0.18);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--crimson-deep);
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .spring-street { padding: 16px; }
+      .street-tabs { width: 100%; grid-template-columns: repeat(3, 1fr); }
+      .street-tab-btn { padding: 8px 6px; font-size: 0.78rem; }
+      .self-note-btn { right: 5%; bottom: 4%; padding: 6px 8px; font-size: 0.66rem; }
+    }
+
   </style>
 </head>
 <body class="page-home">
@@ -1142,14 +1386,26 @@
               <span>Tên của bạn</span>
               <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Minh Anh, Tuấn Kiệt..." required />
             </label>
+            <div class="field">
+              <span>Chọn loại cây ngày Tết</span>
+              <div class="theme-picker" id="createThemePicker">
+                <button type="button" class="theme-btn selected" data-theme="dao">🌸 Đào hồng</button>
+                <button type="button" class="theme-btn" data-theme="mai">🌼 Mai vàng</button>
+                <button type="button" class="theme-btn" data-theme="quat">🍊 Quất cam</button>
+              </div>
+            </div>
             <label class="field">
-              <span>Tên cây đào (tuỳ chọn)</span>
-              <input type="text" id="treeTitleInput" maxlength="70" placeholder="Ví dụ: Cây đào đón xuân 2027" />
+              <span>Tên cây (tuỳ chọn)</span>
+              <input type="text" id="treeTitleInput" maxlength="70" placeholder="Ví dụ: Cây đón xuân 2027" />
+            </label>
+            <label class="field">
+              <span>Link ngắn theo tên bạn (tuỳ chọn)</span>
+              <input type="text" id="customSlugInput" maxlength="28" placeholder="Để trống sẽ tự tạo theo tên bạn (vd: minh-anh)" />
             </label>
             <button type="submit" class="btn btn-primary btn-block" id="createSubmitBtn">
-              🌸 Trồng cây đào &amp; lấy link
+              🌸 Trồng cây &amp; lấy link ngắn
             </button>
-            <p class="form-hint">Không cần đăng ký. Hãy lưu lại <strong>mã truy cập bí mật</strong> để mở toàn bộ lời chúc và quản lý spam.</p>
+            <p class="form-hint">Mặc định cây sẽ hiện công khai ở <strong>Phố xuân nhỏ</strong> (chủ cây có thể tắt bất cứ lúc nào). Nhớ lưu <strong>mã truy cập bí mật</strong> nhé!</p>
           </form>
 
           <form id="openTreeForm" class="stack-form hidden">
@@ -1182,22 +1438,50 @@
         </div>
       </section>
 
-      <section class="steps-grid" aria-label="Cách hoạt động">
-        <article class="step-card">
-          <span class="step-num">01</span>
-          <h3>Gieo cây đào cổ truyền</h3>
-          <p>Nhập tên để nhận ngay cây đào Tết, link chia sẻ riêng và mã truy cập bí mật dành cho chủ cây.</p>
-        </article>
-        <article class="step-card">
-          <span class="step-num">02</span>
-          <h3>Treo lì xì riêng tư</h3>
-          <p>Bạn bè chọn bao lì xì, sticker, dùng nút gợi ý câu chúc nếu bí ý tưởng — có thể ký tên hoặc ẩn danh.</p>
-        </article>
-        <article class="step-card">
-          <span class="step-num">03</span>
-          <h3>Lật từng bao lúc Giao thừa</h3>
-          <p>Đúng 00:00 Mùng 1 Tết, chủ cây bấm lật đọc tất cả &amp; thả tim. Người chúc chỉ xem lại được lời chúc của mình.</p>
-        </article>
+      <section class="spring-street" id="springStreet" aria-label="Phố xuân nhỏ">
+        <div class="street-head">
+          <h2>🏮 Phố xuân nhỏ</h2>
+          <div class="street-tabs" role="tablist">
+            <button type="button" class="street-tab-btn active" data-street-tab="browse">Chúc Tết dạo</button>
+            <button type="button" class="street-tab-btn" data-street-tab="xongdat">Xông đất</button>
+            <button type="button" class="street-tab-btn" data-street-tab="fortune">Gieo quẻ</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Chúc Tết dạo -->
+        <div id="streetPaneBrowse">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="form-hint">Ghé thăm các cây đào, mai, quất công khai để gửi lời chúc năm mới!</span>
+            <button type="button" class="btn btn-sm btn-outline" id="refreshStreetBtn">🔄 Đổi lượt cây</button>
+          </div>
+          <div id="publicTreesGrid" class="public-trees-grid">
+            <p class="form-hint">Đang tải danh sách cây trong phố xuân...</p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Xông đất (ghé cây ngẫu nhiên) -->
+        <div id="streetPaneXongdat" class="hidden">
+          <div class="xongdat-box">
+            <div class="xongdat-icon">🚪🧧</div>
+            <h3>Xông đất đầu năm</h3>
+            <p>Bấm nút bên dưới để hệ thống đưa bạn ghé ngẫu nhiên một cây công khai trong Phố xuân nhỏ và gửi một lời chúc may mắn!</p>
+            <button type="button" class="btn btn-primary" id="xongDatBtn">✨ Ghé cây ngẫu nhiên để chúc Tết</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Gieo quẻ tình duyên (100 câu) -->
+        <div id="streetPaneFortune" class="hidden">
+          <div class="fortune-box">
+            <div class="fortune-tube" id="fortuneTube" title="Bấm để lắc ống quẻ">🎋</div>
+            <h3 style="margin:0 0 6px;font-family:'Playfair Display',serif;color:#fae6a8">Gieo quẻ tình duyên Đinh Mùi 2027</h3>
+            <p style="margin:0 0 14px;font-size:0.88rem;color:rgba(255,247,232,0.86)">Tuyển chọn 100 quẻ tình duyên đầu năm — lắc nhẹ ống quẻ xem nhân duyên của bạn nhé!</p>
+            <button type="button" class="btn btn-gold" id="drawFortuneBtn">🧧 Lắc ống gieo quẻ</button>
+            <div id="fortuneResult" class="fortune-result hidden">
+              <span class="fortune-badge" id="fortuneBadge">Quẻ số 1 · Đại cát</span>
+              <p class="fortune-text" id="fortuneText"></p>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -1335,6 +1619,10 @@
           </svg>
 
           <div id="envelopesLayer" class="envelopes-layer"></div>
+          <button type="button" class="self-note-btn" id="selfNoteBtn" title="Bao lì xì Tất niên gửi bản thân năm sau">
+            <span class="sn-icon">📜</span>
+            <span id="selfNoteBtnLabel">Tất niên</span>
+          </button>
         </div>
 
         <div class="stage-actions">
@@ -1344,7 +1632,7 @@
 
         <p class="stage-hint" id="stageHint">Bấm vào từng bao lì xì để xem sticker và thời gian mở khóa.</p>
         <div class="privacy-legend">
-          <span><span class="legend-dot" style="background:#ffe58f;border:1px solid #8a1316"></span>Cung hỷ phát tài</span>
+          <span><span class="legend-dot" style="background:#ffe58f;border:1px solid #8a1316"></span>Bao viền vàng sáng là lời chúc bạn đã gửi</span>
           <span>🔒 Chủ cây đọc tất cả · Người gửi chỉ đọc lời chúc của mình</span>
         </div>
       </section>
@@ -1479,10 +1767,22 @@
         <div id="ownerToolsPanel" class="stack-form hidden" style="margin-top:16px;padding-top:16px;border-top:1px dashed rgba(179,125,21,0.45);">
           <form id="editTreeTitleForm" class="stack-form">
             <label class="field">
-              <span>Sửa tên cây đào</span>
-              <input type="text" id="editTreeTitleInput" maxlength="70" placeholder="Nhập tên mới cho cây đào..." required />
+              <span>Sửa tên cây</span>
+              <input type="text" id="editTreeTitleInput" maxlength="70" placeholder="Nhập tên mới cho cây..." required />
             </label>
-            <button type="submit" class="btn btn-primary btn-block" id="saveTreeTitleBtn">💾 Lưu tên cây</button>
+            <div class="field">
+              <span>Đổi loại cây</span>
+              <div class="theme-picker" id="ownerThemePicker">
+                <button type="button" class="theme-btn" data-theme="dao">🌸 Đào hồng</button>
+                <button type="button" class="theme-btn" data-theme="mai">🌼 Mai vàng</button>
+                <button type="button" class="theme-btn" data-theme="quat">🍊 Quất cam</button>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <span>Hiện trên Phố xuân nhỏ (công khai)</span>
+              <input type="checkbox" id="ownerIsPublicToggle" checked />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block" id="saveTreeTitleBtn">💾 Lưu thay đổi</button>
           </form>
 
           <button type="button" class="btn btn-gold btn-block" id="ownerStoryBtn">📸 Tải ảnh Story khoe cây đào</button>
@@ -1491,6 +1791,16 @@
       </div>
     </div>
   </div>
+
+
+    <!-- Modal bao lì xì Tất niên (gửi bản thân năm sau) -->
+    <div class="modal-backdrop hidden" id="selfNoteModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <button type="button" class="modal-close" data-close="selfNoteModal" aria-label="Đóng">×</button>
+        <h2>📜 Bao lì xì Tất niên</h2>
+        <div id="selfNoteBody"></div>
+      </div>
+    </div>
 
   <!-- Trình phát nhạc nền YouTube ẩn -->
   <div id="ytMusicHost" style="position:fixed;width:1px;height:1px;left:-9999px;bottom:0;overflow:hidden;pointer-events:none;opacity:0;" aria-hidden="true">
@@ -1511,6 +1821,14 @@
 
   <script>
   (() => {
+    const LOVE_FORTUNES = [["Đại cát", "Hoa đào bung nở đúng độ, năm nay người thương chủ động bước tới tìm bạn."], ["Thượng cát", "Mối duyên cũ tưởng đã nguội, Tết này bỗng ấm lại bằng một lời hỏi thăm."], ["Đại cát", "Một tin nhắn chúc Tết tưởng bình thường lại mở đầu câu chuyện dài cả năm."], ["Trung cát", "Cứ sống rực rỡ và vui vẻ, người hợp tần số sẽ tự nhận ra ánh sáng của bạn."], ["Thượng cát", "Đôi mắt ai đó đã để ý bạn từ lâu, chỉ chờ một cái gật đầu thật khẽ."], ["Đại cát", "Năm Đinh Mùi tình duyên viên mãn, hai trái tim cùng nhịp mà chẳng cần nói nhiều."], ["Trung cát", "Chuyện tình đến chậm một nhịp nhưng chắc chắn và dịu dàng hơn bạn nghĩ."], ["Thượng cát", "Buổi hẹn đầu năm sẽ mang đến một nụ cười khiến bạn nhớ mãi sang tận hạ."], ["Đại cát", "Người ấy thích cả những lúc bạn vô tư nhất — đừng ngại là chính mình."], ["Trung cát", "Học cách yêu thương bản thân trước, duyên lành sẽ tự tìm đến gõ cửa."], ["Thượng cát", "Có người âm thầm giữ lại từng câu bạn nói chỉ vì thật lòng thương bạn."], ["Đại cát", "Song hỷ lâm môn: công việc thuận lợi và tình cảm cũng đơm hoa cùng lúc."], ["Trung cát", "Đừng vội đoán ý đối phương, một câu hỏi thẳng thắn sẽ giải tỏa mọi hiểu lầm."], ["Thượng cát", "Mùa xuân này bạn dễ gặp nhân duyên ở nơi không ngờ tới nhất."], ["Đại cát", "Tình yêu năm mới bình yên như chén trà ấm sáng mùng một Tết."], ["Trung cát", "Ai rồi cũng sẽ gặp đúng người đúng thời điểm; năm nay là lúc bạn rất gần rồi."], ["Thượng cát", "Một lời khen thật lòng sẽ kéo hai bạn lại gần nhau hơn cả trăm câu hoa mỹ."], ["Đại cát", "Đỏ tình lẫn đỏ vận — chuẩn bị tinh thần nhận lời tỏ tình bất ngờ nhé!"], ["Trung cát", "Hãy mở lòng thêm một chút, có người đang kiên nhẫn chờ bạn bớt ngại ngùng."], ["Thượng cát", "Tình cảm bền chặt bắt đầu từ sự lắng nghe; năm nay bạn gặp đúng người hiểu mình."], ["Đại cát", "Năm nay hết cảnh lẻ bóng, Tết sau đã có thêm một bàn tay nắm chặt khi dạo phố."], ["Trung cát", "Đừng so sánh chuyện mình với ai khác, mỗi chuyện tình có mùa nở hoa riêng."], ["Thượng cát", "Người từng làm bạn mỉm cười cả ngày có thể sắp xuất hiện lại trong đời bạn."], ["Đại cát", "Duyên tiền định đã se sợi chỉ hồng, chỉ còn chờ khoảnh khắc hai bạn chạm mắt."], ["Trung cát", "Có chút ngại ngùng lúc mới quen nhưng càng trò chuyện lại càng hợp đến lạ."], ["Thượng cát", "Một chuyến đi xa đầu năm sẽ mang về hơn cả những bức ảnh đẹp."], ["Đại cát", "Chuyện gì đến sẽ đến rất êm — bạn xứng đáng được yêu thương trọn vẹn."], ["Trung cát", "Buông nhẹ điều làm mình mệt mỏi, khoảng trống đó dành cho người xứng đáng hơn."], ["Thượng cát", "Người ấy trân trọng sự tử tế của bạn nhiều hơn bạn vẫn nghĩ."], ["Đại cát", "Tình duyên nở rộ như cây đào trước ngõ, ai đi ngang cũng muốn dừng chân."], ["Trung cát", "Một cái hẹn cà phê bình thường có thể trở thành kỷ niệm đặc biệt nhất năm."], ["Thượng cát", "Thẳng thắn và dịu dàng là chìa khóa giúp tình cảm của bạn tiến thêm một bước."], ["Đại cát", "Năm nay bạn có quý nhân se duyên — bạn bè sẽ vô tình giới thiệu đúng người!"], ["Trung cát", "Hãy tin vào trực giác: cảm giác an toàn khi ở cạnh một người chính là câu trả lời."], ["Thượng cát", "Dù xa hay gần, người thật lòng vẫn luôn tìm cách hỏi thăm bạn mỗi ngày."], ["Đại cát", "Cả hai cùng cố gắng vì nhau, năm Đinh Mùi tình cảm càng thêm sâu đậm."], ["Trung cát", "Đừng sợ bắt đầu lại; những trang mới thường viết nên câu chuyện đẹp nhất."], ["Thượng cát", "Sự chân thành của bạn đang âm thầm làm tan chảy một trái tim khép kín."], ["Đại cát", "Gặp đúng người, mọi lời hẹn hò chẳng cần cầu kỳ vẫn thấy vui vô hạn."], ["Trung cát", "Tình cảm cần thời gian ủ ấm như ấm trà ngon — cứ thong thả tận hưởng."], ["Thượng cát", "Một bó hoa nhỏ hoặc món quà bất ngờ đang chờ bạn trong vài tuần tới."], ["Đại cát", "Nhân duyên năm nay sáng rõ, đi đâu cũng dễ thu hút ánh nhìn thiện cảm."], ["Trung cát", "Hãy nói lời cảm ơn với người luôn ở bên bạn lúc vui lẫn khi chông chênh."], ["Thượng cát", "Cơ hội tỏ tình đẹp nhất sắp đến — tự tin lên, tỷ lệ gật đầu rất cao!"], ["Đại cát", "Hai người vốn cùng chung ước mơ, chỉ cần ngồi xuống trò chuyện là hiểu nhau ngay."], ["Trung cát", "Tháng Giêng có chút xao xuyến nhẹ, sang hè tình cảm càng rõ ràng hơn."], ["Thượng cát", "Bạn không cần phải hoàn hảo để được yêu — người thương bạn sẽ yêu cả nét ngốc nghếch."], ["Đại cát", "Một lời chúc năm mới từ người bạn đang nghĩ tới sẽ khiến tim bạn lỡ một nhịp."], ["Trung cát", "Đôi khi sự im lặng thoải mái cạnh nhau còn quý hơn ngàn lời nói."], ["Thượng cát", "Nụ cười của bạn là 'lì xì' đẹp nhất với ai đó ngay lúc này."], ["Đại cát", "Tình duyên hanh thông, hiểu lầm cũ tan biến như mây mùa xuân."], ["Trung cát", "Đừng ngại gửi trước một tin nhắn — biết đâu đối phương cũng đang chờ bạn đấy!"], ["Thượng cát", "Có người sẽ cùng bạn chia đôi những bữa ăn ngon và những câu chuyện khuya."], ["Đại cát", "Năm nay dễ đón tin vui trọng đại trong chuyện tình cảm."], ["Trung cát", "Yêu một người khiến mình bình yên hơn mỗi ngày là món quà lớn nhất."], ["Thượng cát", "Mùa xuân này bạn gặp được người biết trân trọng từng chi tiết nhỏ của bạn."], ["Đại cát", "Tơ hồng quấn quýt, tình cảm càng đi xa càng thêm gắn bó bền lâu."], ["Trung cát", "Đừng quá khắt khe với quá khứ, tương lai đang dành sẵn một chương thật sáng."], ["Thượng cát", "Một người cùng sở thích sẽ khiến bạn quên mất khái niệm thời gian khi trò chuyện."], ["Đại cát", "Tình yêu đến bất ngờ nhưng hợp nhau như thể đã quen từ rất lâu."], ["Trung cát", "Chậm lại một nhịp để nhìn quanh, có thể người thương đang ở ngay cạnh bạn."], ["Thượng cát", "Họ nhớ cả ngày sinh nhật lẫn món bạn thích, chỉ là chưa nói ra thôi."], ["Đại cát", "Đôi bên cùng vun đắp, nhà càng thêm ấm và lòng càng thêm yên."], ["Trung cát", "Giữ nụ cười rạng rỡ nhé, năng lượng tích cực của bạn chính là sức hút lớn nhất."], ["Thượng cát", "Năm nay bạn sẽ có những buổi chiều bình yên đi dạo cùng một người rất đặc biệt."], ["Đại cát", "Tình duyên vượng phát, càng sang giữa năm càng thêm nhiều khoảnh khắc ngọt ngào."], ["Trung cát", "Lời hứa nhỏ được giữ đúng hẹn luôn ghi điểm gấp đôi lời hứa lớn."], ["Thượng cát", "Mối quan hệ bạn bè thân thiết có thể bất ngờ chuyển sang giai đoạn rung động."], ["Đại cát", "Cả hai cùng cười vào những điều ngớ ngẩn — đó chính là chân ái rồi."], ["Trung cát", "Đừng ngại bày tỏ cảm xúc thật, người thương bạn sẽ luôn sẵn lòng lắng nghe."], ["Thượng cát", "Một bức ảnh chụp chung đầu xuân sẽ đánh dấu kỷ niệm rất đáng nhớ."], ["Đại cát", "Vận đào hoa nở rộ, hãy chọn người khiến bạn thấy mình được tôn trọng và an yên."], ["Trung cát", "Sau cơn mưa trời lại sáng, sau những lần chờ đợi là một cuộc gặp gỡ xứng đáng."], ["Thượng cát", "Người ấy thích cách bạn kể chuyện say sưa về những điều bạn yêu."], ["Đại cát", "Năm Đinh Mùi mang lại duyên lành bền vững, không phô trương nhưng rất sâu sắc."], ["Trung cát", "Đôi lúc chỉ cần một cái ôm thật chặt là mọi lo âu đều tan biến hết."], ["Thượng cát", "Ai đó đang lưu giữ tin nhắn cũ của bạn để mỉm cười mỗi tối."], ["Đại cát", "Tình cảm hai chiều rõ rệt — bước thêm một bước nữa là chạm tới hạnh phúc."], ["Trung cát", "Hạnh phúc không nằm ở nơi xa xôi, nó nảy mầm ngay từ sự quan tâm mỗi ngày."], ["Thượng cát", "Một cuộc trò chuyện tình cờ qua mạng xã hội có thể mở ra nhân duyên thật đẹp."], ["Đại cát", "Cả năm chẳng lo cô đơn, luôn có người nhắn 'ăn cơm chưa?' và 'ngủ ngon nhé!'."], ["Trung cát", "Hãy cho trái tim mình thời gian để lành, tình yêu tốt nhất luôn biết chờ bạn."], ["Thượng cát", "Người phù hợp sẽ biến những ngày bình thường thành ngày đáng nhớ."], ["Đại cát", "Tết này lộc tình gõ cửa sớm, chuẩn bị đón niềm vui trọn vẹn nhé!"], ["Trung cát", "Thương nhau ở cách đối xử lúc bận rộn, và năm nay bạn gặp người rất biết nghĩ cho bạn."], ["Thượng cát", "Sẽ có người sẵn sàng đi cùng bạn qua cả những ngày nắng lẫn ngày mưa."], ["Đại cát", "Duyên mới rạng rỡ như mai vàng miền Nam, ấm áp như đào hồng miền Bắc."], ["Trung cát", "Cứ chân thành hết lòng, những gì thuộc về bạn nhất định sẽ tìm đường quay về."], ["Thượng cát", "Một cái hẹn đúng dịp rằm tháng Giêng sẽ mang lại cảm xúc thật khó quên."], ["Đại cát", "Cặp đôi tương hợp hiếm có: vừa là người yêu, vừa là người bạn thân nhất."], ["Trung cát", "Đừng quên chăm sóc những mối quan hệ đang có, điều tốt đẹp bắt đầu từ sự trân trọng."], ["Thượng cát", "Bất ngờ ngọt ngào đang tới rất gần — hãy giữ điện thoại có pin nhé!"], ["Đại cát", "Năm nay duyên lành hội tụ, tình cảm thăng hoa và ngày càng vững chắc."], ["Trung cát", "Chỉ cần hai người cùng hướng về một phía, mọi trở ngại đều hóa chuyện nhỏ."], ["Thượng cát", "Một lời tỏ tình mộc mạc không kịch bản lại chạm đúng sâu thẳm tim bạn."], ["Đại cát", "Khởi đầu năm mới tràn đầy yêu thương, cuối năm nhìn lại chỉ thấy nụ cười."], ["Trung cát", "Bạn tỏa ra vẻ dễ mến rất riêng — đừng bất ngờ nếu có ai đó ngại ngùng khi gặp bạn."], ["Thượng cát", "Mối duyên này mang lại cho bạn thêm động lực để trở thành phiên bản tốt hơn."], ["Đại cát", "Vạn sự tùy duyên, riêng duyên đẹp nhất năm nay đang chạy thẳng về phía bạn!"], ["Thượng cát", "Chúc bạn sớm nắm tay người thương dưới tán hoa xuân rực rỡ năm Đinh Mùi 2027!"]];
+
+    const THEME_META = {
+      dao: { label: 'Đào hồng', icon: '🌸', flower: ['#f9b9ca', '#f47fa0', '#fbd9e3', '#ee5e85', '#f79ab3'], bud: '#d93f6b', core: '#f5c351', leaf: '#699954', isFruit: false, petalCss: 'radial-gradient(circle at 35% 35%, #ffe6ec, #ee7794 74%)' },
+      mai: { label: 'Mai vàng', icon: '🌼', flower: ['#ffe46b', '#ffd026', '#fff0a3', '#f5b800', '#ffda47'], bud: '#e69500', core: '#c94a16', leaf: '#5c9142', isFruit: false, petalCss: 'radial-gradient(circle at 35% 35%, #fff6bf, #f5be19 74%)' },
+      quat: { label: 'Quất cam', icon: '🍊', flower: ['#ff9c2a', '#ff7b00', '#ffb347', '#f26400', '#ff9419'], bud: '#e85d04', core: '#ffd166', leaf: '#2d6a4f', isFruit: true, petalCss: 'radial-gradient(circle at 35% 35%, #e8f5e9, #52b788 74%)' },
+    };
+
     const STICKER_ITEMS = [
       { emoji: '❤️', label: 'Thương lắm' },
       { emoji: '🍀', label: 'May mắn' },
@@ -1604,6 +1922,11 @@
         minutes: pad(Math.floor((s % 3600) / 60)),
         seconds: pad(s % 60),
       };
+    }
+
+    function setPetalTheme(theme) {
+      const meta = THEME_META[theme] || THEME_META.dao;
+      document.querySelectorAll('.petal').forEach((el) => { el.style.background = meta.petalCss; });
     }
 
     function spawnPetals() {
@@ -2010,11 +2333,99 @@
         });
       });
 
+      let selectedCreateTheme = 'dao';
+      document.querySelectorAll('#createThemePicker .theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedCreateTheme = btn.dataset.theme;
+          document.querySelectorAll('#createThemePicker .theme-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          setPetalTheme(selectedCreateTheme);
+        });
+      });
+
+      // Điều khiển 3 tab con trong Phố xuân nhỏ
+      const streetTabs = document.querySelectorAll('.street-tab-btn');
+      const streetPanes = {
+        browse: document.getElementById('streetPaneBrowse'),
+        xongdat: document.getElementById('streetPaneXongdat'),
+        fortune: document.getElementById('streetPaneFortune'),
+      };
+      streetTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          streetTabs.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const key = btn.dataset.streetTab;
+          Object.entries(streetPanes).forEach(([k, el]) => el.classList.toggle('hidden', k !== key));
+        });
+      });
+
+      async function loadPublicStreet() {
+        const grid = document.getElementById('publicTreesGrid');
+        try {
+          const res = await fetch('/api/trees/public');
+          const data = await res.json();
+          const list = data.trees || [];
+          if (!list.length) {
+            grid.innerHTML = '<p class="form-hint">Chưa có cây nào — hãy là người đầu tiên trồng cây ở phía trên nhé!</p>';
+            return;
+          }
+          grid.innerHTML = list.map((t) => {
+            const tm = THEME_META[t.treeTheme] || THEME_META.dao;
+            return `<a class="public-tree-card" href="/c/${escapeHtml(t.slug)}">
+              <div class="public-tree-top">
+                <span>${tm.icon}</span>
+                <span class="year-pill" style="font-size:0.72rem;padding:3px 8px">🧧 ${Number(t.wishCount || 0)}</span>
+              </div>
+              <p class="public-tree-title">${escapeHtml(t.title)}</p>
+              <div class="public-tree-meta">
+                <span>${tm.label} · ${escapeHtml(t.ownerName)}</span>
+                <strong style="color:var(--crimson)">Chúc Tết →</strong>
+              </div>
+            </a>`;
+          }).join('');
+        } catch {
+          grid.innerHTML = '<p class="form-hint">Chưa tải được danh sách cây, bạn thử bấm Đổi lượt cây nhé.</p>';
+        }
+      }
+      loadPublicStreet();
+      document.getElementById('refreshStreetBtn').addEventListener('click', loadPublicStreet);
+
+      document.getElementById('xongDatBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('xongDatBtn');
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/trees/random');
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Chưa có cây để xông đất.');
+          window.location.href = `/c/${data.slug}`;
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+        }
+      });
+
+      // Gieo quẻ tình duyên (100 câu)
+      function drawLoveFortune() {
+        const tube = document.getElementById('fortuneTube');
+        tube.classList.remove('shaking');
+        void tube.offsetWidth;
+        tube.classList.add('shaking');
+        playTingSound();
+        const idx = Math.floor(Math.random() * LOVE_FORTUNES.length);
+        const [tier, text] = LOVE_FORTUNES[idx];
+        document.getElementById('fortuneBadge').textContent = `Quẻ số ${idx + 1}/100 · ${tier}`;
+        document.getElementById('fortuneText').textContent = text;
+        document.getElementById('fortuneResult').classList.remove('hidden');
+      }
+      document.getElementById('drawFortuneBtn').addEventListener('click', drawLoveFortune);
+      document.getElementById('fortuneTube').addEventListener('click', drawLoveFortune);
+
       createForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('createSubmitBtn');
         const ownerName = document.getElementById('ownerName').value.trim();
         const title = document.getElementById('treeTitleInput').value.trim();
+        const customSlug = document.getElementById('customSlugInput').value.trim();
         if (!ownerName) return;
 
         btn.disabled = true;
@@ -2022,7 +2433,7 @@
           const res = await fetch('/api/trees', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ownerName, title }),
+            body: JSON.stringify({ ownerName, title, treeTheme: selectedCreateTheme, customSlug }),
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Không thể tạo cây đào.');
@@ -2048,7 +2459,7 @@
         e.preventDefault();
         const raw = document.getElementById('existingSlug').value.trim();
         const code = document.getElementById('existingCode').value.trim();
-        const match = raw.match(/([a-zA-Z0-9]{6,12})\/?$/);
+        const match = raw.match(/([a-zA-Z0-9-]{2,32})\/?$/);
         const slug = match ? match[1].toLowerCase() : raw.toLowerCase();
         if (!slug) {
           showToast('Vui lòng nhập mã cây đào hợp lệ.');
@@ -2060,61 +2471,91 @@
     }
 
     // ---------- TRANG CÂY ĐÀO ----------
-    function renderBlossoms() {
+    function renderBlossoms(theme = 'dao') {
       const layer = document.getElementById('blossomLayer');
-      if (!layer || layer.childElementCount > 0) return;
+      if (!layer) return;
+      layer.innerHTML = '';
+      const meta = THEME_META[theme] || THEME_META.dao;
+      setPetalTheme(theme);
       const ns = 'http://www.w3.org/2000/svg';
-      const colors = ['#f9b9ca', '#f47fa0', '#fbd9e3', '#ee5e85', '#f79ab3'];
+
       BLOSSOM_CLUSTERS.forEach(([cx, cy, r], idx) => {
-        // Lá non xanh mướt xen kẽ nhẹ dưới chùm hoa
-        if (idx % 2 === 0) {
+        // Lá xanh (cây quất lá dày hơn)
+        const leafCount = meta.isFruit ? 3 : (idx % 2 === 0 ? 1 : 0);
+        for (let l = 0; l < leafCount; l += 1) {
           const leaf = document.createElementNS(ns, 'ellipse');
-          const la = ((idx * 53) % 360) * (Math.PI / 180);
-          leaf.setAttribute('cx', (cx + Math.cos(la) * (r * 0.65)).toFixed(1));
-          leaf.setAttribute('cy', (cy + Math.sin(la) * (r * 0.55)).toFixed(1));
-          leaf.setAttribute('rx', '8');
-          leaf.setAttribute('ry', '3.6');
-          leaf.setAttribute('transform', `rotate(${(idx * 47) % 180} ${(cx + Math.cos(la) * (r * 0.65)).toFixed(1)} ${(cy + Math.sin(la) * (r * 0.55)).toFixed(1)})`);
-          leaf.setAttribute('fill', '#699954');
-          leaf.setAttribute('fill-opacity', '0.78');
+          const la = ((idx * 53 + l * 120) % 360) * (Math.PI / 180);
+          const lx = cx + Math.cos(la) * (r * (meta.isFruit ? 0.55 : 0.65));
+          const ly = cy + Math.sin(la) * (r * (meta.isFruit ? 0.5 : 0.55));
+          leaf.setAttribute('cx', lx.toFixed(1));
+          leaf.setAttribute('cy', ly.toFixed(1));
+          leaf.setAttribute('rx', meta.isFruit ? '10' : '8');
+          leaf.setAttribute('ry', meta.isFruit ? '4.8' : '3.6');
+          leaf.setAttribute('transform', `rotate(${(idx * 47 + l * 65) % 180} ${lx.toFixed(1)} ${ly.toFixed(1)})`);
+          leaf.setAttribute('fill', meta.leaf);
+          leaf.setAttribute('fill-opacity', meta.isFruit ? '0.92' : '0.78');
           layer.appendChild(leaf);
         }
-        // Chùm 4 bông hoa đào 5 cánh + 1 nụ hồng đậm
-        const flowerCount = 4;
-        for (let i = 0; i < flowerCount; i += 1) {
-          const ang = (i / flowerCount) * Math.PI * 2 + (idx % 5) * 0.45;
-          const dist = r * (0.28 + ((idx + i) % 3) * 0.24);
-          const px = cx + Math.cos(ang) * dist;
-          const py = cy + Math.sin(ang) * dist;
-          const g = document.createElementNS(ns, 'g');
-          const fill = colors[(idx + i) % colors.length];
-          const pr = 4.6 + ((idx + i) % 3) * 0.8;
-          for (let p = 0; p < 5; p += 1) {
-            const pa = (p * 72 + idx * 17) * (Math.PI / 180);
-            const petal = document.createElementNS(ns, 'circle');
-            petal.setAttribute('cx', (px + Math.cos(pa) * (pr * 0.92)).toFixed(1));
-            petal.setAttribute('cy', (py + Math.sin(pa) * (pr * 0.92)).toFixed(1));
-            petal.setAttribute('r', pr.toFixed(1));
-            petal.setAttribute('fill', fill);
-            petal.setAttribute('fill-opacity', '0.93');
-            g.appendChild(petal);
+
+        if (meta.isFruit) {
+          // Cây quất sai trĩu quả cam vàng bóng mượt
+          const fruitCount = 2;
+          for (let i = 0; i < fruitCount; i += 1) {
+            const ang = ((idx * 73 + i * 165) % 360) * (Math.PI / 180);
+            const fx = cx + Math.cos(ang) * (r * 0.4);
+            const fy = cy + Math.sin(ang) * (r * 0.35);
+            const fr = 6.5 + ((idx + i) % 3) * 1.1;
+            const c = document.createElementNS(ns, 'circle');
+            c.setAttribute('cx', fx.toFixed(1));
+            c.setAttribute('cy', fy.toFixed(1));
+            c.setAttribute('r', fr.toFixed(1));
+            c.setAttribute('fill', meta.flower[(idx + i) % meta.flower.length]);
+            layer.appendChild(c);
+            const shine = document.createElementNS(ns, 'circle');
+            shine.setAttribute('cx', (fx - fr * 0.32).toFixed(1));
+            shine.setAttribute('cy', (fy - fr * 0.32).toFixed(1));
+            shine.setAttribute('r', (fr * 0.28).toFixed(1));
+            shine.setAttribute('fill', '#ffe7b3');
+            shine.setAttribute('fill-opacity', '0.75');
+            layer.appendChild(shine);
           }
-          const core = document.createElementNS(ns, 'circle');
-          core.setAttribute('cx', px.toFixed(1));
-          core.setAttribute('cy', py.toFixed(1));
-          core.setAttribute('r', '2.5');
-          core.setAttribute('fill', '#f5c351');
-          g.appendChild(core);
-          layer.appendChild(g);
+        } else {
+          // Hoa đào hồng hoặc hoa mai vàng 5 cánh
+          const flowerCount = 4;
+          for (let i = 0; i < flowerCount; i += 1) {
+            const ang = (i / flowerCount) * Math.PI * 2 + (idx % 5) * 0.45;
+            const dist = r * (0.28 + ((idx + i) % 3) * 0.24);
+            const px = cx + Math.cos(ang) * dist;
+            const py = cy + Math.sin(ang) * dist;
+            const g = document.createElementNS(ns, 'g');
+            const fill = meta.flower[(idx + i) % meta.flower.length];
+            const pr = 4.6 + ((idx + i) % 3) * 0.8;
+            for (let p = 0; p < 5; p += 1) {
+              const pa = (p * 72 + idx * 17) * (Math.PI / 180);
+              const petal = document.createElementNS(ns, 'circle');
+              petal.setAttribute('cx', (px + Math.cos(pa) * (pr * 0.92)).toFixed(1));
+              petal.setAttribute('cy', (py + Math.sin(pa) * (pr * 0.92)).toFixed(1));
+              petal.setAttribute('r', pr.toFixed(1));
+              petal.setAttribute('fill', fill);
+              petal.setAttribute('fill-opacity', '0.94');
+              g.appendChild(petal);
+            }
+            const core = document.createElementNS(ns, 'circle');
+            core.setAttribute('cx', px.toFixed(1));
+            core.setAttribute('cy', py.toFixed(1));
+            core.setAttribute('r', '2.5');
+            core.setAttribute('fill', meta.core);
+            g.appendChild(core);
+            layer.appendChild(g);
+          }
+          const bud = document.createElementNS(ns, 'circle');
+          const ba = ((idx * 131) % 360) * (Math.PI / 180);
+          bud.setAttribute('cx', (cx + Math.cos(ba) * (r * 0.88)).toFixed(1));
+          bud.setAttribute('cy', (cy + Math.sin(ba) * (r * 0.82)).toFixed(1));
+          bud.setAttribute('r', '3.5');
+          bud.setAttribute('fill', meta.bud);
+          layer.appendChild(bud);
         }
-        // Nụ hoa đào đỏ hồng chúm chím
-        const bud = document.createElementNS(ns, 'circle');
-        const ba = ((idx * 131) % 360) * (Math.PI / 180);
-        bud.setAttribute('cx', (cx + Math.cos(ba) * (r * 0.88)).toFixed(1));
-        bud.setAttribute('cy', (cy + Math.sin(ba) * (r * 0.82)).toFixed(1));
-        bud.setAttribute('r', '3.5');
-        bud.setAttribute('fill', '#d93f6b');
-        layer.appendChild(bud);
       });
     }
 
@@ -2279,9 +2720,69 @@
 
       document.getElementById('copyTreeLinkBtn').addEventListener('click', () => copyText(window.location.href));
 
+      let selectedOwnerTheme = 'dao';
+      document.querySelectorAll('#ownerThemePicker .theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedOwnerTheme = btn.dataset.theme;
+          document.querySelectorAll('#ownerThemePicker .theme-btn').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+
+      // Bao lì xì Tất niên (mục 5: chủ cây tự gửi bản thân năm sau)
+      document.getElementById('selfNoteBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!treeData) return;
+        const body = document.getElementById('selfNoteBody');
+        if (!treeData.isOwner) {
+          body.innerHTML = `<div class="reveal-card">
+            <div class="reveal-sticker">📜</div>
+            <p class="modal-sub">Đây là <strong>bao lì xì Tất niên</strong> — lời nhắn riêng tư do chủ cây tự gửi cho chính mình vào năm mới 2027.</p>
+            <p class="form-hint">${treeData.hasSelfNote ? 'Chủ cây đã niêm phong một mục tiêu cho năm Đinh Mùi ✨' : 'Chủ cây chưa viết lời nhắn Tất niên.'}</p>
+          </div>`;
+          openModal('selfNoteModal');
+          return;
+        }
+        if (!treeData.isUnlocked) {
+          body.innerHTML = `<p class="modal-sub">Viết mục tiêu hoặc lời nhắn gửi chính mình vào <strong>00:00 Mùng 1 Tết (06/02/2027)</strong>. Nội dung được khóa kín ở server đến Giao thừa!</p>
+            <form id="selfNoteForm" class="stack-form">
+              <textarea id="selfNoteInput" rows="4" maxlength="600" placeholder="Ví dụ: Năm 2027 mình mong đạt được..."></textarea>
+              <button type="submit" class="btn btn-primary btn-block">🔒 Niêm phong lời nhắn Tất niên</button>
+            </form>
+            <p class="form-hint" style="margin-top:8px">${treeData.hasSelfNote ? 'Bạn đã lưu một lời nhắn (viết mới sẽ ghi đè bản cũ).' : ''}</p>`;
+          openModal('selfNoteModal');
+          document.getElementById('selfNoteForm').addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const selfNote = document.getElementById('selfNoteInput').value.trim();
+            const res = await fetch(`/api/trees/${slug}/self-note`, {
+              method: 'PATCH',
+              headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ selfNote }),
+            });
+            const d = await res.json();
+            if (res.ok) {
+              treeData.hasSelfNote = d.hasSelfNote;
+              closeModal('selfNoteModal');
+              showToast('Đã niêm phong bao lì xì Tất niên!');
+            } else {
+              showToast(d.error || 'Chưa lưu được.');
+            }
+          });
+        } else {
+          playFireworkSound();
+          launchConfetti();
+          body.innerHTML = `<div class="reveal-card">
+            <div class="reveal-sticker">📜</div>
+            <p class="modal-sub">Lời nhắn bạn đã tự gửi mình từ cuối năm cũ:</p>
+            <div class="reveal-message">${escapeHtml(treeData.selfNote || 'Bạn chưa để lại lời nhắn Tất niên nào trên cây này.')}</div>
+          </div>`;
+          openModal('selfNoteModal');
+        }
+      });
+
       // Bấm trực tiếp vào cây đào để rung và phát tiếng sột soạt
       document.getElementById('treeStage').addEventListener('click', (e) => {
-        if (e.target.closest('.env-hang')) return;
+        if (e.target.closest('.env-hang') || e.target.closest('.self-note-btn')) return;
         const stage = document.getElementById('treeStage');
         stage.classList.remove('tree-shake');
         void stage.offsetWidth;
@@ -2299,6 +2800,11 @@
           : 'Nhập mã bí mật (<code>TET-XXXX-XXXX</code>) nhận được khi trồng cây để mở đọc <strong>tất cả</strong> lời chúc sau Giao thừa, sửa tên cây và tải ảnh Story.';
         if (isOwner) {
           document.getElementById('editTreeTitleInput').value = treeData?.title || '';
+          selectedOwnerTheme = treeData?.treeTheme || 'dao';
+          document.querySelectorAll('#ownerThemePicker .theme-btn').forEach((b) => {
+            b.classList.toggle('selected', b.dataset.theme === selectedOwnerTheme);
+          });
+          document.getElementById('ownerIsPublicToggle').checked = treeData?.isPublic !== false;
         } else {
           document.getElementById('ownerCodeInput').value = localStorage.getItem(ownerKey) || '';
         }
@@ -2330,17 +2836,21 @@
         const saveBtn = document.getElementById('saveTreeTitleBtn');
         saveBtn.disabled = true;
         try {
+          const isPublic = document.getElementById('ownerIsPublicToggle').checked;
           const res = await fetch(`/api/trees/${slug}`, {
             method: 'PATCH',
             headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ title: newTitle }),
+            body: JSON.stringify({ title: newTitle, treeTheme: selectedOwnerTheme, isPublic }),
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Không thể đổi tên cây đào.');
+          if (!res.ok) throw new Error(data.error || 'Không thể cập nhật cây.');
           treeData.title = data.title;
+          treeData.treeTheme = data.treeTheme;
+          treeData.isPublic = data.isPublic;
+          renderBlossoms(data.treeTheme);
           document.title = `${data.title} — Gieo Lộc Đầu Năm`;
           document.getElementById('treeTitle').textContent = data.title;
-          showToast('Đã cập nhật tên cây đào!');
+          showToast('Đã cập nhật cây thành công!');
         } catch (err) {
           showToast(err.message);
         } finally {
@@ -2600,6 +3110,7 @@
                 : 'Bấm vào bao lì xì viền vàng của bạn để lật xem lại lời chúc đã gửi.')
             : 'Bấm vào cây đào để rung sột soạt, hoặc bấm từng bao lì xì để xem thời gian mở khóa.';
 
+          renderBlossoms(data.treeTheme || 'dao');
           renderTreeEnvelopes();
 
           clearInterval(cdInterval);

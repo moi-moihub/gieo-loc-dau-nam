@@ -20,6 +20,8 @@ if (Number.isNaN(UNLOCK_AT_MS)) {
   throw new Error(`Giá trị UNLOCK_AT_ISO không hợp lệ: ${UNLOCK_AT_ISO}`);
 }
 
+const VALID_THEMES = new Set(['dao', 'mai', 'quat']);
+
 const VALID_ENVELOPES = new Set([
   'red_gold',
   'blossom',
@@ -83,6 +85,28 @@ function randomFrom(charset, length) {
 
 function generateSlug() {
   return randomFrom(SLUG_CHARS, 8);
+}
+
+// Chuẩn hóa tên người dùng tiếng Việt thành link ngắn không dấu (vd: "Lan Anh" -> "lan-anh")
+function toShortSlug(raw) {
+  const cleaned = String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 22);
+  return cleaned;
+}
+
+function cleanSlugParam(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '')
+    .slice(0, 32);
 }
 
 function generateAccessCode() {
@@ -181,6 +205,9 @@ async function initStorage() {
         slug: { type: String, required: true, unique: true, index: true },
         ownerName: { type: String, required: true },
         title: { type: String, required: true },
+        treeTheme: { type: String, default: 'dao' },
+        isPublic: { type: Boolean, default: true, index: true },
+        selfNote: { type: String, default: '' },
         accessCodeHash: { type: String, required: true },
       },
       { timestamps: true }
@@ -222,9 +249,52 @@ const repo = {
     return db.trees.find((t) => t.slug === slug) || null;
   },
 
-  async createTree({ slug, ownerName, title, accessCodeHash }) {
+  async listPublicTrees() {
     if (storageMode === 'mongodb') {
-      const doc = await TetTreeModel.create({ slug, ownerName, title, accessCodeHash });
+      const trees = await TetTreeModel.find({ isPublic: { $ne: false } })
+        .sort({ createdAt: -1 })
+        .limit(60)
+        .lean();
+      if (!trees.length) return [];
+      const slugs = trees.map((t) => t.slug);
+      const counts = await TetWishModel.aggregate([
+        { $match: { treeSlug: { $in: slugs }, isHidden: { $ne: true } } },
+        { $group: { _id: '$treeSlug', count: { $sum: 1 } } },
+      ]);
+      const countMap = new Map(counts.map((c) => [c._id, c.count]));
+      return trees.map((t) => ({
+        slug: t.slug,
+        ownerName: t.ownerName,
+        title: t.title,
+        treeTheme: VALID_THEMES.has(t.treeTheme) ? t.treeTheme : 'dao',
+        wishCount: countMap.get(t.slug) || 0,
+      }));
+    }
+    const db = loadJsonDb();
+    return db.trees
+      .filter((t) => t.isPublic !== false)
+      .slice(-60)
+      .reverse()
+      .map((t) => ({
+        slug: t.slug,
+        ownerName: t.ownerName,
+        title: t.title,
+        treeTheme: VALID_THEMES.has(t.treeTheme) ? t.treeTheme : 'dao',
+        wishCount: db.wishes.filter((w) => w.treeSlug === t.slug && !w.isHidden).length,
+      }));
+  },
+
+  async createTree({ slug, ownerName, title, treeTheme, isPublic, accessCodeHash }) {
+    if (storageMode === 'mongodb') {
+      const doc = await TetTreeModel.create({
+        slug,
+        ownerName,
+        title,
+        treeTheme,
+        isPublic,
+        selfNote: '',
+        accessCodeHash,
+      });
       return doc.toObject();
     }
     const db = loadJsonDb();
@@ -233,6 +303,9 @@ const repo = {
       slug,
       ownerName,
       title,
+      treeTheme,
+      isPublic,
+      selfNote: '',
       accessCodeHash,
       createdAt: new Date().toISOString(),
     };
@@ -241,18 +314,18 @@ const repo = {
     return record;
   },
 
-  async updateTreeTitle(slug, title) {
+  async updateTree(slug, patch) {
     if (storageMode === 'mongodb') {
       return TetTreeModel.findOneAndUpdate(
         { slug },
-        { $set: { title } },
+        { $set: patch },
         { new: true }
       ).lean();
     }
     const db = loadJsonDb();
     const tree = db.trees.find((t) => t.slug === slug);
     if (!tree) return null;
-    tree.title = title;
+    Object.assign(tree, patch);
     saveJsonDb(db);
     return tree;
   },
@@ -368,44 +441,97 @@ app.get('/api/meta', (req, res) => {
   });
 });
 
+// Phố xuân nhỏ: danh sách cây công khai (trộn nhẹ cho công bằng)
+app.get('/api/trees/public', async (req, res) => {
+  try {
+    const list = await repo.listPublicTrees();
+    // Ưu tiên cây ít lời chúc hơn kèm chút ngẫu nhiên để ai cũng nhận được lộc
+    const shuffled = list
+      .map((t) => ({ t, score: t.wishCount * 0.4 + Math.random() * 5 }))
+      .sort((a, b) => a.score - b.score)
+      .map((x) => x.t)
+      .slice(0, 24);
+    return res.json({ trees: shuffled, total: list.length });
+  } catch (err) {
+    console.error('listPublicTrees error:', err);
+    return res.status(500).json({ error: 'Không thể tải danh sách Phố xuân nhỏ.' });
+  }
+});
+
+// Xông đất: chọn ngẫu nhiên 1 cây công khai để ghé chúc Tết
+app.get('/api/trees/random', async (req, res) => {
+  try {
+    const exclude = cleanSlugParam(req.query.exclude);
+    const list = await repo.listPublicTrees();
+    const pool = list.length > 1 && exclude ? list.filter((t) => t.slug !== exclude) : list;
+    if (!pool.length) {
+      return res.status(404).json({ error: 'Chưa có cây nào trên Phố xuân nhỏ, bạn hãy trồng cây đầu tiên nhé!' });
+    }
+    const picked = pool[crypto.randomInt(0, pool.length)];
+    return res.json(picked);
+  } catch (err) {
+    console.error('randomTree error:', err);
+    return res.status(500).json({ error: 'Không thể chọn cây ngẫu nhiên lúc này.' });
+  }
+});
+
+// Tạo cây mới (mặc định công khai + tự tạo link ngắn từ tên user)
 app.post('/api/trees', writeRateLimit, async (req, res) => {
   try {
     const ownerName = sanitizeText(req.body?.ownerName, 40);
     if (!ownerName) return res.status(400).json({ error: 'Vui lòng nhập tên của bạn.' });
 
+    const treeTheme = VALID_THEMES.has(req.body?.treeTheme) ? req.body.treeTheme : 'dao';
+    const themeLabel = treeTheme === 'mai' ? 'Cây mai' : treeTheme === 'quat' ? 'Cây quất' : 'Cây đào';
     const rawTitle = sanitizeText(req.body?.title, 70);
-    const title = rawTitle || `Cây đào đầu năm của ${ownerName}`;
+    const title = rawTitle || `${themeLabel} đầu năm của ${ownerName}`;
 
-    let slug = generateSlug();
-    for (let i = 0; i < 6; i += 1) {
-      const exists = await repo.findTreeBySlug(slug);
-      if (!exists) break;
-      slug = generateSlug();
+    const customRaw = sanitizeText(req.body?.customSlug, 28);
+    const baseSlug = toShortSlug(customRaw || ownerName) || generateSlug();
+
+    let slug = baseSlug;
+    let suffix = 2;
+    while (await repo.findTreeBySlug(slug)) {
+      if (suffix > 99) {
+        slug = `${baseSlug.slice(0, 16)}-${generateSlug().slice(0, 4)}`;
+        break;
+      }
+      slug = `${baseSlug}-${suffix}`;
+      suffix += 1;
     }
 
     const accessCode = generateAccessCode();
     const accessCodeHash = hashAccessCode(accessCode);
 
-    const tree = await repo.createTree({ slug, ownerName, title, accessCodeHash });
+    const tree = await repo.createTree({
+      slug,
+      ownerName,
+      title,
+      treeTheme,
+      isPublic: true,
+      accessCodeHash,
+    });
     return res.status(201).json({
       slug: tree.slug,
       ownerName: tree.ownerName,
       title: tree.title,
+      treeTheme: tree.treeTheme,
+      isPublic: true,
       accessCode,
       sharePath: `/c/${tree.slug}`,
       unlockAt: new Date(UNLOCK_AT_MS).toISOString(),
     });
   } catch (err) {
     console.error('createTree error:', err);
-    return res.status(500).json({ error: 'Không thể tạo cây đào lúc này, bạn thử lại nhé.' });
+    return res.status(500).json({ error: 'Không thể tạo cây lúc này, bạn thử lại nhé.' });
   }
 });
 
 app.post('/api/trees/:slug/verify', writeRateLimit, async (req, res) => {
   try {
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     const code = req.body?.accessCode || req.get('x-access-code');
     if (!verifyAccessCode(code, tree.accessCodeHash)) {
@@ -418,38 +544,78 @@ app.post('/api/trees/:slug/verify', writeRateLimit, async (req, res) => {
   }
 });
 
-// Chủ cây sửa tên cây đào
+// Chủ cây sửa tên cây, đổi loại cây (dao/mai/quat), bật/tắt công khai trên Phố xuân nhỏ
 app.patch('/api/trees/:slug', writeRateLimit, async (req, res) => {
   try {
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     if (!verifyAccessCode(req.get('x-access-code'), tree.accessCodeHash)) {
       return res.status(401).json({ error: 'Mã truy cập không hợp lệ.' });
     }
 
-    const title = sanitizeText(req.body?.title, 70);
-    if (!title || title.length < 2) {
-      return res.status(400).json({ error: 'Tên cây đào phải có ít nhất 2 ký tự.' });
+    const patch = {};
+    if (req.body?.title !== undefined) {
+      const title = sanitizeText(req.body.title, 70);
+      if (!title || title.length < 2) {
+        return res.status(400).json({ error: 'Tên cây phải có ít nhất 2 ký tự.' });
+      }
+      patch.title = title;
+    }
+    if (req.body?.treeTheme !== undefined && VALID_THEMES.has(req.body.treeTheme)) {
+      patch.treeTheme = req.body.treeTheme;
+    }
+    if (req.body?.isPublic !== undefined) {
+      patch.isPublic = Boolean(req.body.isPublic);
     }
 
-    const updated = await repo.updateTreeTitle(slug, title);
-    return res.json({ slug: updated.slug, title: updated.title });
+    if (!Object.keys(patch).length) {
+      return res.status(400).json({ error: 'Không có thông tin cần cập nhật.' });
+    }
+
+    const updated = await repo.updateTree(slug, patch);
+    return res.json({
+      slug: updated.slug,
+      title: updated.title,
+      treeTheme: VALID_THEMES.has(updated.treeTheme) ? updated.treeTheme : 'dao',
+      isPublic: updated.isPublic !== false,
+    });
   } catch (err) {
-    console.error('updateTreeTitle error:', err);
-    return res.status(500).json({ error: 'Không thể đổi tên cây đào lúc này.' });
+    console.error('updateTree error:', err);
+    return res.status(500).json({ error: 'Không thể cập nhật cây lúc này.' });
   }
 });
 
-// Lấy thông tin cây đào:
-// - Trước giờ G: KHÔNG AI xem được nội dung lời chúc
-// - Sau giờ G: Chủ cây xem TẤT CẢ; Người gửi chỉ xem được lời chúc CÓ senderToken của chính mình
+// Lời nhắn "Tất niên" (chủ cây tự gửi bản thân mở lúc Giao thừa)
+app.patch('/api/trees/:slug/self-note', writeRateLimit, async (req, res) => {
+  try {
+    if (isUnlockedNow()) {
+      return res.status(403).json({ error: 'Đã qua Giao thừa nên bao lì xì Tất niên đã mở khóa rồi!' });
+    }
+    const slug = cleanSlugParam(req.params.slug);
+    const tree = await repo.findTreeBySlug(slug);
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
+
+    if (!verifyAccessCode(req.get('x-access-code'), tree.accessCodeHash)) {
+      return res.status(401).json({ error: 'Chỉ chủ cây mới viết được bao lì xì Tất niên.' });
+    }
+
+    const selfNote = sanitizeText(req.body?.selfNote, 600);
+    await repo.updateTree(slug, { selfNote });
+    return res.json({ ok: true, hasSelfNote: Boolean(selfNote) });
+  } catch (err) {
+    console.error('selfNote error:', err);
+    return res.status(500).json({ error: 'Chưa lưu được lời nhắn Tất niên.' });
+  }
+});
+
+// Lấy thông tin cây: khóa thật phía server trước Giao thừa
 app.get('/api/trees/:slug', async (req, res) => {
   try {
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     const isOwner = verifyAccessCode(req.get('x-access-code'), tree.accessCodeHash);
     const senderHashes = parseSenderTokenHashes(req);
@@ -462,6 +628,10 @@ app.get('/api/trees/:slug', async (req, res) => {
       slug: tree.slug,
       ownerName: tree.ownerName,
       title: tree.title,
+      treeTheme: VALID_THEMES.has(tree.treeTheme) ? tree.treeTheme : 'dao',
+      isPublic: tree.isPublic !== false,
+      hasSelfNote: Boolean(tree.selfNote && String(tree.selfNote).trim()),
+      ...(unlocked && isOwner ? { selfNote: tree.selfNote || '' } : {}),
       serverNow: new Date().toISOString(),
       unlockAt: new Date(UNLOCK_AT_MS).toISOString(),
       isUnlocked: unlocked,
@@ -493,26 +663,26 @@ app.get('/api/trees/:slug', async (req, res) => {
     });
   } catch (err) {
     console.error('getTree error:', err);
-    return res.status(500).json({ error: 'Không thể tải cây đào lúc này.' });
+    return res.status(500).json({ error: 'Không thể tải cây lúc này.' });
   }
 });
 
-// Gửi lời chúc mới -> trả senderToken 1 lần để trình duyệt người gửi lưu lại đọc đúng lời chúc của mình sau Giao thừa
+// Gửi lời chúc mới (chọn vị trí ngẫu nhiên không trùng)
 app.post('/api/trees/:slug/wishes', writeRateLimit, async (req, res) => {
   try {
     if (isUnlockedNow()) {
       return res.status(403).json({
-        error: 'Đã qua giờ Giao thừa, cây đào đã đóng nhận lời chúc mới rồi!',
+        error: 'Đã qua giờ Giao thừa, cây đã đóng nhận lời chúc mới rồi!',
       });
     }
 
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     const count = await repo.countWishesByTree(slug);
     if (count >= MAX_WISHES_PER_TREE) {
-      return res.status(400).json({ error: 'Cây đào đã kín bao lì xì rồi!' });
+      return res.status(400).json({ error: 'Cây đã kín bao lì xì rồi!' });
     }
 
     const message = sanitizeText(req.body?.message, 600);
@@ -532,7 +702,6 @@ app.post('/api/trees/:slug/wishes', writeRateLimit, async (req, res) => {
     const senderToken = generateSenderToken();
     const senderTokenHash = sha256Hex(senderToken);
 
-    // Chọn ngẫu nhiên vị trí còn trống trên cây đào để bao lì xì không bị xếp thẳng hàng
     const existingWishes = await repo.listWishesByTree(slug);
     const usedSlots = new Set(existingWishes.map((w) => w.slotIndex));
     const availableSlots = [];
@@ -569,16 +738,15 @@ app.post('/api/trees/:slug/wishes', writeRateLimit, async (req, res) => {
   }
 });
 
-// Thả tim vào lời chúc sau khi mở (chỉ chủ cây hoặc chính người gửi)
+// Thả tim
 app.post('/api/trees/:slug/wishes/:wishId/heart', writeRateLimit, async (req, res) => {
   try {
     if (!isUnlockedNow()) {
       return res.status(403).json({ error: 'Chưa đến Giao thừa nên chưa thả tim được nhé.' });
     }
-
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     const wish = await repo.findWish(slug, req.params.wishId);
     if (!wish) return res.status(404).json({ error: 'Không tìm thấy lời chúc.' });
@@ -599,12 +767,12 @@ app.post('/api/trees/:slug/wishes/:wishId/heart', writeRateLimit, async (req, re
   }
 });
 
-// Chủ cây ẩn / hiện lời chúc
+// Chủ cây ẩn / hiện
 app.patch('/api/trees/:slug/wishes/:wishId', writeRateLimit, async (req, res) => {
   try {
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     if (!verifyAccessCode(req.get('x-access-code'), tree.accessCodeHash)) {
       return res.status(401).json({ error: 'Mã truy cập không hợp lệ.' });
@@ -620,12 +788,12 @@ app.patch('/api/trees/:slug/wishes/:wishId', writeRateLimit, async (req, res) =>
   }
 });
 
-// Chủ cây xóa lời chúc
+// Chủ cây xóa
 app.delete('/api/trees/:slug/wishes/:wishId', writeRateLimit, async (req, res) => {
   try {
-    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const slug = cleanSlugParam(req.params.slug);
     const tree = await repo.findTreeBySlug(slug);
-    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây này.' });
 
     if (!verifyAccessCode(req.get('x-access-code'), tree.accessCodeHash)) {
       return res.status(401).json({ error: 'Mã truy cập không hợp lệ.' });
@@ -641,7 +809,7 @@ app.delete('/api/trees/:slug/wishes/:wishId', writeRateLimit, async (req, res) =
   }
 });
 
-// Static frontend (1 file public/index.html duy nhất)
+// Static frontend
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/c/:slug', (req, res) => {
