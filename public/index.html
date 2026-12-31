@@ -1724,9 +1724,11 @@
         const gain = ctx.createGain();
         const now = ctx.currentTime;
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.16);
-        gain.gain.linearRampToValueAtTime(0.14, now + 0.24);
+        gain.gain.linearRampToValueAtTime(0.42, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.14);
+        gain.gain.linearRampToValueAtTime(0.36, now + 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.31);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.35);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
         noise.connect(filter).connect(gain).connect(ctx.destination);
@@ -2280,7 +2282,6 @@
         stage.classList.add('tree-shake');
         playRustleSound();
         if (treeData?.isUnlocked) launchConfetti();
-        else showToast(`Sột soạt... Cây đào đang giữ ${treeData?.wishCount || 0} bao lì xì chờ Giao thừa!`);
       });
 
       function syncOwnerModalUI() {
