@@ -1139,11 +1139,11 @@
           <form id="createTreeForm" class="stack-form">
             <label class="field">
               <span>Tên của bạn</span>
-              <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Long bầu trời, Lan Anh..." required />
+              <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Ngọc Chính, Lan Anh..." required />
             </label>
             <label class="field">
               <span>Tên cây đào (tuỳ chọn)</span>
-              <input type="text" id="treeTitle" maxlength="70" placeholder="Ví dụ: Cây đào nhà Long bầu trời đón xuân 2027" />
+              <input type="text" id="treeTitleInput" maxlength="70" placeholder="Ví dụ: Cây đào nhà Chính đón xuân 2027" />
             </label>
             <button type="submit" class="btn btn-primary btn-block" id="createSubmitBtn">
               🌸 Trồng cây đào &amp; lấy link
@@ -1225,72 +1225,111 @@
         <div class="tree-stage" id="treeStage">
           <svg class="peach-tree-svg" viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cây đào Tết treo bao lì xì">
             <defs>
-              <radialGradient id="haloGrad" cx="50%" cy="42%" r="48%">
-                <stop offset="0%" stop-color="#FFE6B5" stop-opacity="0.72" />
-                <stop offset="60%" stop-color="#FBD3DC" stop-opacity="0.28" />
+              <radialGradient id="haloGrad" cx="50%" cy="40%" r="48%">
+                <stop offset="0%" stop-color="#FFE9BA" stop-opacity="0.9" />
+                <stop offset="52%" stop-color="#FBD3DD" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#FFF8EC" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="canopyMist" cx="50%" cy="48%" r="50%">
+                <stop offset="0%" stop-color="#F9B5C6" stop-opacity="0.34" />
+                <stop offset="70%" stop-color="#FDE0E7" stop-opacity="0.16" />
                 <stop offset="100%" stop-color="#FFF8EC" stop-opacity="0" />
               </radialGradient>
               <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#3B231C" />
-                <stop offset="50%" stop-color="#5B362A" />
-                <stop offset="100%" stop-color="#2E1A14" />
+                <stop offset="0%" stop-color="#2D1610" />
+                <stop offset="38%" stop-color="#5B3528" />
+                <stop offset="70%" stop-color="#47271D" />
+                <stop offset="100%" stop-color="#26120C" />
               </linearGradient>
               <linearGradient id="potGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#6F1012" />
-                <stop offset="45%" stop-color="#A81E1E" />
-                <stop offset="100%" stop-color="#5E0C0E" />
+                <stop offset="0%" stop-color="#5E0B0D" />
+                <stop offset="36%" stop-color="#AE1E22" />
+                <stop offset="68%" stop-color="#8C1417" />
+                <stop offset="100%" stop-color="#4D080A" />
+              </linearGradient>
+              <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#C8282B" />
+                <stop offset="100%" stop-color="#6F0F12" />
               </linearGradient>
             </defs>
 
-            <circle cx="400" cy="245" r="245" fill="url(#haloGrad)" />
-            <circle cx="400" cy="220" r="168" fill="none" stroke="#D9A33A" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="6 8" />
+            <!-- Vầng trăng xuân ấm & mây hoa hồng mờ phía sau tán -->
+            <circle cx="400" cy="240" r="265" fill="url(#haloGrad)" />
+            <circle cx="400" cy="230" r="190" fill="none" stroke="#D9A33A" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="5 9" />
+            <ellipse cx="400" cy="235" rx="265" ry="155" fill="url(#canopyMist)" />
 
-            <!-- Đèn lồng đỏ -->
+            <!-- Đèn lồng đỏ treo cân đối 2 bên -->
             <g class="lantern-sway">
-              <line x1="96" y1="0" x2="96" y2="54" stroke="#C8921F" stroke-width="2" />
-              <ellipse cx="96" cy="80" rx="22" ry="26" fill="#C41E22" stroke="#E6B84C" stroke-width="2" />
-              <path d="M84 60 Q96 80 84 100 M108 60 Q96 80 108 100 M96 54 L96 106" stroke="#F4CE74" stroke-width="1.2" fill="none" />
-              <rect x="87" y="52" width="18" height="6" rx="2" fill="#E6B84C" />
-              <rect x="87" y="103" width="18" height="6" rx="2" fill="#E6B84C" />
-              <line x1="96" y1="109" x2="96" y2="136" stroke="#E6B84C" stroke-width="2.5" />
+              <line x1="92" y1="0" x2="92" y2="50" stroke="#C8921F" stroke-width="2" />
+              <ellipse cx="92" cy="78" rx="23" ry="27" fill="#C41E22" stroke="#E6B84C" stroke-width="2" />
+              <path d="M80 57 Q92 78 80 99 M104 57 Q92 78 104 99 M92 51 L92 105" stroke="#F4CE74" stroke-width="1.2" fill="none" />
+              <rect x="82" y="49" width="20" height="6" rx="2.5" fill="#E6B84C" />
+              <rect x="82" y="102" width="20" height="6" rx="2.5" fill="#E6B84C" />
+              <line x1="92" y1="108" x2="92" y2="138" stroke="#E6B84C" stroke-width="2.4" />
             </g>
             <g class="lantern-sway delay">
-              <line x1="704" y1="0" x2="704" y2="66" stroke="#C8921F" stroke-width="2" />
-              <ellipse cx="704" cy="90" rx="19" ry="22" fill="#C41E22" stroke="#E6B84C" stroke-width="2" />
-              <path d="M693 70 Q704 90 693 110 M715 70 Q704 90 715 110 M704 66 L704 114" stroke="#F4CE74" stroke-width="1.2" fill="none" />
-              <rect x="696" y="64" width="16" height="5" rx="2" fill="#E6B84C" />
-              <rect x="696" y="112" width="16" height="5" rx="2" fill="#E6B84C" />
-              <line x1="704" y1="117" x2="704" y2="142" stroke="#E6B84C" stroke-width="2.2" />
+              <line x1="708" y1="0" x2="708" y2="62" stroke="#C8921F" stroke-width="2" />
+              <ellipse cx="708" cy="88" rx="21" ry="25" fill="#C41E22" stroke="#E6B84C" stroke-width="2" />
+              <path d="M697 68 Q708 88 697 108 M719 68 Q708 88 719 108 M708 63 L708 113" stroke="#F4CE74" stroke-width="1.2" fill="none" />
+              <rect x="699" y="61" width="18" height="5.5" rx="2.5" fill="#E6B84C" />
+              <rect x="699" y="110" width="18" height="5.5" rx="2.5" fill="#E6B84C" />
+              <line x1="708" y1="115" x2="708" y2="144" stroke="#E6B84C" stroke-width="2.2" />
             </g>
 
-            <ellipse cx="400" cy="575" rx="145" ry="18" fill="#4B1912" opacity="0.16" />
+            <!-- Bóng đổ mặt đất -->
+            <ellipse cx="400" cy="576" rx="156" ry="18" fill="#4B1912" opacity="0.16" />
 
-            <!-- Thân và cành cây đào -->
+            <!-- Thân cây đào dáng uốn lượn tự nhiên (thuôn nhỏ dần từ gốc lên ngọn) -->
+            <path d="M366 492 C372 440, 355 405, 362 360 C370 308, 392 272, 386 220 C382 182, 394 148, 398 116 L410 116 C410 150, 405 186, 412 224 C420 274, 404 316, 402 362 C400 408, 428 446, 434 492 Z" fill="url(#trunkGrad)" />
+            <!-- Vân vỏ cây sáng nhẹ -->
+            <path d="M388 475 C388 425, 376 385, 382 340 C388 295, 400 262, 396 218" fill="none" stroke="#855541" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Các cành đào chính & cành con vươn mềm mại, nối kín vào thân -->
             <g fill="none" stroke="url(#trunkGrad)" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M402 485 C405 425, 365 390, 385 320 C402 260, 420 220, 408 145" stroke-width="28" />
-              <path d="M400 485 C403 425, 363 390, 383 320 C400 260, 418 220, 406 145" stroke="#6E4435" stroke-opacity="0.35" stroke-width="8" />
-              <path d="M380 345 C315 325, 240 295, 130 235" stroke-width="15" />
-              <path d="M265 300 C215 245, 185 205, 145 155" stroke-width="9" />
-              <path d="M295 312 C250 335, 195 348, 142 332" stroke-width="8" />
-              <path d="M398 308 C470 288, 560 250, 672 200" stroke-width="15" />
-              <path d="M525 262 C570 212, 610 175, 650 140" stroke-width="9" />
-              <path d="M495 275 C555 305, 612 318, 668 305" stroke-width="8" />
-              <path d="M408 215 C355 182, 295 148, 250 105" stroke-width="10" />
-              <path d="M412 195 C468 158, 520 125, 562 96" stroke-width="10" />
-              <path d="M408 148 C400 108, 416 78, 402 48" stroke-width="7" />
-              <path d="M386 368 C332 384, 280 398, 232 396" stroke-width="7" />
-              <path d="M388 352 C450 368, 512 378, 568 372" stroke-width="7" />
+              <!-- Tầng cành trái -->
+              <path d="M376 368 C316 342, 240 306, 152 246" stroke-width="18" />
+              <path d="M276 320 C222 268, 184 218, 148 164" stroke-width="10" />
+              <path d="M258 312 C210 330, 166 344, 122 332" stroke-width="8.5" />
+              <path d="M312 336 C272 368, 224 392, 178 394" stroke-width="7.5" />
+              <!-- Cành phụ vươn trái trên -->
+              <path d="M386 270 C324 232, 260 194, 210 128" stroke-width="11" />
+              <path d="M300 218 C272 170, 260 124, 258 84" stroke-width="6.5" />
+              <path d="M342 242 C310 250, 278 248, 248 232" stroke-width="6" />
+
+              <!-- Tầng cành phải -->
+              <path d="M402 338 C468 308, 558 268, 658 214" stroke-width="18" />
+              <path d="M518 282 C568 228, 608 180, 646 138" stroke-width="10" />
+              <path d="M538 274 C590 296, 636 312, 684 302" stroke-width="8.5" />
+              <path d="M472 310 C520 348, 574 374, 622 372" stroke-width="7.5" />
+              <!-- Cành phụ vươn phải trên -->
+              <path d="M406 238 C472 198, 536 154, 588 100" stroke-width="11" />
+              <path d="M498 184 C520 138, 526 96, 520 64" stroke-width="6.5" />
+              <path d="M452 212 C486 220, 520 218, 548 202" stroke-width="6" />
+
+              <!-- Cành đỉnh vươn thẳng thanh thoát -->
+              <path d="M402 156 C394 118, 412 84, 398 46" stroke-width="8.5" />
+              <path d="M401 118 C368 94, 344 76, 322 52" stroke-width="5.5" />
+              <path d="M404 106 C438 82, 462 66, 482 48" stroke-width="5.5" />
+
+              <!-- Tua lộc thấp cân dáng -->
+              <path d="M372 396 C328 408, 286 414, 248 404" stroke-width="6" />
+              <path d="M412 376 C458 394, 502 402, 544 396" stroke-width="6" />
             </g>
 
+            <!-- Tầng lá non + hoa đào bung nở dày đẹp sẽ do JS sinh chính xác theo nhánh -->
             <g id="blossomLayer"></g>
 
-            <!-- Chậu gốm chữ TẾT -->
+            <!-- Chậu gốm đỏ son viền vàng cổ truyền -->
             <g>
-              <ellipse cx="400" cy="485" rx="76" ry="12" fill="#3D211A" />
-              <path d="M316 485 L338 564 C342 574 458 574 462 564 L484 485 Z" fill="url(#potGrad)" stroke="#E6B84C" stroke-width="2.5" />
-              <rect x="308" y="476" width="184" height="16" rx="8" fill="#8C1417" stroke="#E6B84C" stroke-width="2" />
-              <circle cx="400" cy="526" r="24" fill="#7A0F12" stroke="#E6B84C" stroke-width="2" />
-              <text x="400" y="532" text-anchor="middle" fill="#F6D172" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="700">TẾT</text>
+              <ellipse cx="400" cy="492" rx="82" ry="13" fill="#361B14" />
+              <ellipse cx="378" cy="490" rx="18" ry="5" fill="#4E6B3A" opacity="0.7" />
+              <ellipse cx="426" cy="491" rx="22" ry="5" fill="#4E6B3A" opacity="0.65" />
+              <path d="M312 492 L334 566 C339 576 461 576 466 566 L488 492 Z" fill="url(#potGrad)" stroke="#E6B84C" stroke-width="2.5" />
+              <path d="M326 516 Q400 526 474 516" fill="none" stroke="#E6B84C" stroke-opacity="0.5" stroke-width="1.5" />
+              <path d="M332 548 Q400 558 468 548" fill="none" stroke="#E6B84C" stroke-opacity="0.4" stroke-width="1.2" />
+              <rect x="304" y="482" width="192" height="17" rx="8.5" fill="url(#rimGrad)" stroke="#E6B84C" stroke-width="2" />
+              <circle cx="400" cy="532" r="24" fill="#730E11" stroke="#E6B84C" stroke-width="2" />
+              <text x="400" y="538" text-anchor="middle" fill="#F8D984" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="700">TẾT</text>
             </g>
           </svg>
 
@@ -1498,15 +1537,27 @@
     ];
 
     const BLOSSOM_CLUSTERS = [
-      [130, 232, 18], [162, 248, 15], [198, 266, 17], [234, 284, 14], [272, 298, 16],
-      [146, 155, 16], [176, 188, 14], [208, 224, 17], [242, 262, 14], [142, 332, 16],
-      [182, 338, 14], [228, 332, 15], [270, 320, 13], [232, 395, 15], [274, 396, 13],
-      [318, 386, 14], [250, 105, 18], [292, 134, 15], [334, 164, 17], [372, 192, 14],
-      [402, 50, 18], [412, 86, 15], [396, 122, 17], [412, 156, 14], [562, 96, 18],
-      [526, 126, 16], [486, 152, 15], [448, 178, 14], [650, 140, 18], [612, 176, 16],
-      [572, 212, 15], [534, 248, 15], [672, 200, 19], [630, 222, 16], [585, 242, 17],
-      [540, 262, 14], [486, 276, 15], [668, 305, 17], [622, 312, 15], [574, 302, 14],
-      [568, 372, 15], [520, 374, 14], [468, 366, 14], [338, 250, 14], [468, 222, 15],
+      // Tầng cành trái
+      [152, 246, 28], [190, 268, 25], [228, 290, 26], [268, 314, 24], [308, 336, 22],
+      [148, 164, 26], [176, 200, 24], [210, 236, 24], [244, 272, 22],
+      [122, 332, 24], [156, 338, 23], [192, 334, 22], [228, 324, 20],
+      [178, 394, 22], [218, 390, 20], [260, 376, 18],
+      // Cành phụ trái trên
+      [210, 128, 26], [248, 162, 24], [286, 198, 24], [326, 228, 22], [358, 252, 20],
+      [258, 84, 22], [264, 124, 20], [278, 168, 20], [248, 232, 20], [296, 246, 18],
+      // Tầng cành phải
+      [658, 214, 28], [616, 236, 25], [572, 258, 26], [528, 280, 24], [480, 302, 22],
+      [646, 138, 26], [614, 174, 24], [580, 210, 24], [546, 246, 22],
+      [684, 302, 24], [648, 308, 23], [610, 302, 22], [572, 288, 20],
+      [622, 372, 22], [582, 366, 20], [536, 348, 18],
+      // Cành phụ phải trên
+      [588, 100, 26], [552, 136, 24], [512, 172, 24], [468, 204, 22], [434, 226, 20],
+      [520, 64, 22], [522, 104, 20], [512, 146, 20], [548, 202, 20], [500, 216, 18],
+      // Cành đỉnh
+      [398, 46, 25], [404, 82, 24], [398, 118, 24], [404, 152, 22],
+      [322, 52, 22], [356, 78, 20], [482, 48, 22], [448, 76, 20],
+      // Tua thấp
+      [248, 404, 20], [292, 410, 18], [544, 396, 20], [496, 398, 18],
     ];
 
     const toastEl = document.getElementById('toast');
@@ -1899,7 +1950,7 @@
         e.preventDefault();
         const btn = document.getElementById('createSubmitBtn');
         const ownerName = document.getElementById('ownerName').value.trim();
-        const title = document.getElementById('treeTitle').value.trim();
+        const title = document.getElementById('treeTitleInput').value.trim();
         if (!ownerName) return;
 
         btn.disabled = true;
@@ -1949,32 +2000,57 @@
       const layer = document.getElementById('blossomLayer');
       if (!layer || layer.childElementCount > 0) return;
       const ns = 'http://www.w3.org/2000/svg';
-      const colors = ['#f9b4c4', '#f47c9b', '#fbd5df', '#ee5e85'];
+      const colors = ['#f9b9ca', '#f47fa0', '#fbd9e3', '#ee5e85', '#f79ab3'];
       BLOSSOM_CLUSTERS.forEach(([cx, cy, r], idx) => {
-        for (let i = 0; i < 4; i += 1) {
-          const ang = (i / 4) * Math.PI * 2 + (idx % 3) * 0.6;
-          const px = cx + Math.cos(ang) * (r * (0.35 + (i % 2) * 0.45));
-          const py = cy + Math.sin(ang) * (r * (0.35 + ((i + 1) % 2) * 0.45));
+        // Lá non xanh mướt xen kẽ nhẹ dưới chùm hoa
+        if (idx % 2 === 0) {
+          const leaf = document.createElementNS(ns, 'ellipse');
+          const la = ((idx * 53) % 360) * (Math.PI / 180);
+          leaf.setAttribute('cx', (cx + Math.cos(la) * (r * 0.65)).toFixed(1));
+          leaf.setAttribute('cy', (cy + Math.sin(la) * (r * 0.55)).toFixed(1));
+          leaf.setAttribute('rx', '8');
+          leaf.setAttribute('ry', '3.6');
+          leaf.setAttribute('transform', `rotate(${(idx * 47) % 180} ${(cx + Math.cos(la) * (r * 0.65)).toFixed(1)} ${(cy + Math.sin(la) * (r * 0.55)).toFixed(1)})`);
+          leaf.setAttribute('fill', '#699954');
+          leaf.setAttribute('fill-opacity', '0.78');
+          layer.appendChild(leaf);
+        }
+        // Chùm 4 bông hoa đào 5 cánh + 1 nụ hồng đậm
+        const flowerCount = 4;
+        for (let i = 0; i < flowerCount; i += 1) {
+          const ang = (i / flowerCount) * Math.PI * 2 + (idx % 5) * 0.45;
+          const dist = r * (0.28 + ((idx + i) % 3) * 0.24);
+          const px = cx + Math.cos(ang) * dist;
+          const py = cy + Math.sin(ang) * dist;
           const g = document.createElementNS(ns, 'g');
           const fill = colors[(idx + i) % colors.length];
+          const pr = 4.6 + ((idx + i) % 3) * 0.8;
           for (let p = 0; p < 5; p += 1) {
-            const pa = (p * 72 * Math.PI) / 180;
+            const pa = (p * 72 + idx * 17) * (Math.PI / 180);
             const petal = document.createElementNS(ns, 'circle');
-            petal.setAttribute('cx', (px + Math.cos(pa) * 4.5).toFixed(1));
-            petal.setAttribute('cy', (py + Math.sin(pa) * 4.5).toFixed(1));
-            petal.setAttribute('r', String(4 + ((idx + p) % 2)));
+            petal.setAttribute('cx', (px + Math.cos(pa) * (pr * 0.92)).toFixed(1));
+            petal.setAttribute('cy', (py + Math.sin(pa) * (pr * 0.92)).toFixed(1));
+            petal.setAttribute('r', pr.toFixed(1));
             petal.setAttribute('fill', fill);
-            petal.setAttribute('fill-opacity', '0.92');
+            petal.setAttribute('fill-opacity', '0.93');
             g.appendChild(petal);
           }
           const core = document.createElementNS(ns, 'circle');
           core.setAttribute('cx', px.toFixed(1));
           core.setAttribute('cy', py.toFixed(1));
-          core.setAttribute('r', '2.1');
+          core.setAttribute('r', '2.5');
           core.setAttribute('fill', '#f5c351');
           g.appendChild(core);
           layer.appendChild(g);
         }
+        // Nụ hoa đào đỏ hồng chúm chím
+        const bud = document.createElementNS(ns, 'circle');
+        const ba = ((idx * 131) % 360) * (Math.PI / 180);
+        bud.setAttribute('cx', (cx + Math.cos(ba) * (r * 0.88)).toFixed(1));
+        bud.setAttribute('cy', (cy + Math.sin(ba) * (r * 0.82)).toFixed(1));
+        bud.setAttribute('r', '3.5');
+        bud.setAttribute('fill', '#d93f6b');
+        layer.appendChild(bud);
       });
     }
 
