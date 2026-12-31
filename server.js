@@ -531,7 +531,17 @@ app.post('/api/trees/:slug/wishes', writeRateLimit, async (req, res) => {
 
     const senderToken = generateSenderToken();
     const senderTokenHash = sha256Hex(senderToken);
-    const slotIndex = count % TREE_SLOTS;
+
+    // Chọn ngẫu nhiên vị trí còn trống trên cây đào để bao lì xì không bị xếp thẳng hàng
+    const existingWishes = await repo.listWishesByTree(slug);
+    const usedSlots = new Set(existingWishes.map((w) => w.slotIndex));
+    const availableSlots = [];
+    for (let i = 0; i < TREE_SLOTS; i += 1) {
+      if (!usedSlots.has(i)) availableSlots.push(i);
+    }
+    const slotIndex = availableSlots.length > 0
+      ? availableSlots[crypto.randomInt(0, availableSlots.length)]
+      : crypto.randomInt(0, TREE_SLOTS);
 
     const wish = await repo.createWish({
       treeSlug: slug,
