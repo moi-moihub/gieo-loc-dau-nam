@@ -241,6 +241,22 @@ const repo = {
     return record;
   },
 
+  async updateTreeTitle(slug, title) {
+    if (storageMode === 'mongodb') {
+      return TetTreeModel.findOneAndUpdate(
+        { slug },
+        { $set: { title } },
+        { new: true }
+      ).lean();
+    }
+    const db = loadJsonDb();
+    const tree = db.trees.find((t) => t.slug === slug);
+    if (!tree) return null;
+    tree.title = title;
+    saveJsonDb(db);
+    return tree;
+  },
+
   async listWishesByTree(slug) {
     if (storageMode === 'mongodb') {
       return TetWishModel.find({ treeSlug: slug }).sort({ createdAt: 1 }).lean();
@@ -399,6 +415,30 @@ app.post('/api/trees/:slug/verify', writeRateLimit, async (req, res) => {
   } catch (err) {
     console.error('verify error:', err);
     return res.status(500).json({ error: 'Lỗi xác thực.' });
+  }
+});
+
+// Chủ cây sửa tên cây đào
+app.patch('/api/trees/:slug', writeRateLimit, async (req, res) => {
+  try {
+    const slug = sanitizeText(req.params.slug, 16).toLowerCase();
+    const tree = await repo.findTreeBySlug(slug);
+    if (!tree) return res.status(404).json({ error: 'Không tìm thấy cây đào này.' });
+
+    if (!verifyAccessCode(req.get('x-access-code'), tree.accessCodeHash)) {
+      return res.status(401).json({ error: 'Mã truy cập không hợp lệ.' });
+    }
+
+    const title = sanitizeText(req.body?.title, 70);
+    if (!title || title.length < 2) {
+      return res.status(400).json({ error: 'Tên cây đào phải có ít nhất 2 ký tự.' });
+    }
+
+    const updated = await repo.updateTreeTitle(slug, title);
+    return res.json({ slug: updated.slug, title: updated.title });
+  } catch (err) {
+    console.error('updateTreeTitle error:', err);
+    return res.status(500).json({ error: 'Không thể đổi tên cây đào lúc này.' });
   }
 });
 

@@ -467,6 +467,7 @@
     }
 
     .tree-stage {
+      cursor: pointer;
       position: relative;
       width: 100%;
       max-width: 800px;
@@ -1139,11 +1140,11 @@
           <form id="createTreeForm" class="stack-form">
             <label class="field">
               <span>Tên của bạn</span>
-              <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Ngọc Chính, Lan Anh..." required />
+              <input type="text" id="ownerName" maxlength="40" placeholder="Ví dụ: Minh Anh, Tuấn Kiệt..." required />
             </label>
             <label class="field">
               <span>Tên cây đào (tuỳ chọn)</span>
-              <input type="text" id="treeTitleInput" maxlength="70" placeholder="Ví dụ: Cây đào nhà Chính đón xuân 2027" />
+              <input type="text" id="treeTitleInput" maxlength="70" placeholder="Ví dụ: Cây đào đón xuân 2027" />
             </label>
             <button type="submit" class="btn btn-primary btn-block" id="createSubmitBtn">
               🌸 Trồng cây đào &amp; lấy link
@@ -1339,8 +1340,6 @@
         <div class="stage-actions">
           <button type="button" class="btn btn-primary" id="openWishModalBtn">🧧 Treo bao lì xì lời chúc</button>
           <button type="button" class="btn btn-outline" id="copyTreeLinkBtn">🔗 Sao chép link</button>
-          <button type="button" class="btn btn-gold" id="openStoryModalBtn">📸 Tải ảnh Story</button>
-          <button type="button" class="btn btn-outline" id="shakeTreeBtn">✨ Rung cây</button>
         </div>
 
         <p class="stage-hint" id="stageHint">Bấm vào từng bao lì xì để xem sticker và thời gian mở khóa.</p>
@@ -1466,16 +1465,29 @@
     <div class="modal-backdrop hidden" id="ownerModal" role="dialog" aria-modal="true">
       <div class="modal-card">
         <button type="button" class="modal-close" data-close="ownerModal" aria-label="Đóng">×</button>
-        <h2>🔑 Xác thực chủ cây đào</h2>
-        <p class="modal-sub">Nhập mã bí mật (<code>TET-XXXX-XXXX</code>) nhận được khi trồng cây để mở đọc <strong>tất cả</strong> lời chúc sau Giao thừa và ẩn/xóa lời chúc spam.</p>
+        <h2>🔑 Quản lý chủ cây đào</h2>
+        <p class="modal-sub" id="ownerModalSub">Nhập mã bí mật (<code>TET-XXXX-XXXX</code>) nhận được khi trồng cây để mở đọc <strong>tất cả</strong> lời chúc sau Giao thừa, sửa tên cây và tải ảnh Story.</p>
+
         <form id="ownerAuthForm" class="stack-form">
           <label class="field">
             <span>Mã truy cập</span>
             <input type="text" id="ownerCodeInput" placeholder="TET-XXXX-XXXX" required />
           </label>
           <button type="submit" class="btn btn-gold btn-block">Xác nhận</button>
-          <button type="button" class="btn btn-outline btn-block hidden" id="ownerLogoutBtn">Thoát chế độ chủ cây</button>
         </form>
+
+        <div id="ownerToolsPanel" class="stack-form hidden" style="margin-top:16px;padding-top:16px;border-top:1px dashed rgba(179,125,21,0.45);">
+          <form id="editTreeTitleForm" class="stack-form">
+            <label class="field">
+              <span>Sửa tên cây đào</span>
+              <input type="text" id="editTreeTitleInput" maxlength="70" placeholder="Nhập tên mới cho cây đào..." required />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block" id="saveTreeTitleBtn">💾 Lưu tên cây</button>
+          </form>
+
+          <button type="button" class="btn btn-gold btn-block" id="ownerStoryBtn">📸 Tải ảnh Story khoe cây đào</button>
+          <button type="button" class="btn btn-outline btn-block" id="ownerLogoutBtn">Thoát chế độ chủ cây</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1677,6 +1689,50 @@
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(step);
+    }
+
+    
+    // Tiếng lá & hoa đào sột soạt khi bấm rung cây
+    function playRustleSound() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = audioCtx || new AC();
+        if (!audioCtx) audioCtx = ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const duration = 0.42;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i += 1) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.06 * white) / 1.06;
+          data[i] = lastOut * 2.8 + white * 0.25;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(950, ctx.currentTime + duration);
+        filter.Q.setValueAtTime(1.1, ctx.currentTime);
+
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.16);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.24);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter).connect(gain).connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + duration);
+      } catch {}
     }
 
     // ---------- Nhạc nền xuân (YouTube IFrame API: M9oKZC7Z6rs) ----------
@@ -2215,8 +2271,40 @@
 
       document.getElementById('copyTreeLinkBtn').addEventListener('click', () => copyText(window.location.href));
 
-      document.getElementById('openStoryModalBtn').addEventListener('click', () => {
+      // Bấm trực tiếp vào cây đào để rung và phát tiếng sột soạt
+      document.getElementById('treeStage').addEventListener('click', (e) => {
+        if (e.target.closest('.env-hang')) return;
+        const stage = document.getElementById('treeStage');
+        stage.classList.remove('tree-shake');
+        void stage.offsetWidth;
+        stage.classList.add('tree-shake');
+        playRustleSound();
+        if (treeData?.isUnlocked) launchConfetti();
+        else showToast(`Sột soạt... Cây đào đang giữ ${treeData?.wishCount || 0} bao lì xì chờ Giao thừa!`);
+      });
+
+      function syncOwnerModalUI() {
+        const isOwner = Boolean(treeData?.isOwner);
+        document.getElementById('ownerAuthForm').classList.toggle('hidden', isOwner);
+        document.getElementById('ownerToolsPanel').classList.toggle('hidden', !isOwner);
+        document.getElementById('ownerModalSub').innerHTML = isOwner
+          ? 'Bạn đang ở <strong>chế độ chủ cây</strong>. Bạn có thể đổi tên cây đào, tải ảnh Story hoặc bấm từng bao lì xì để quản lý.'
+          : 'Nhập mã bí mật (<code>TET-XXXX-XXXX</code>) nhận được khi trồng cây để mở đọc <strong>tất cả</strong> lời chúc sau Giao thừa, sửa tên cây và tải ảnh Story.';
+        if (isOwner) {
+          document.getElementById('editTreeTitleInput').value = treeData?.title || '';
+        } else {
+          document.getElementById('ownerCodeInput').value = localStorage.getItem(ownerKey) || '';
+        }
+      }
+
+      document.getElementById('ownerLoginBtn').addEventListener('click', () => {
+        syncOwnerModalUI();
+        openModal('ownerModal');
+      });
+
+      document.getElementById('ownerStoryBtn').addEventListener('click', () => {
         if (!treeData) return;
+        closeModal('ownerModal');
         const dataUrl = generateStoryImage(treeData);
         document.getElementById('storyPreviewImg').src = dataUrl;
         const dl = document.getElementById('downloadStoryBtn');
@@ -2225,19 +2313,32 @@
         openModal('storyModal');
       });
 
-      document.getElementById('shakeTreeBtn').addEventListener('click', () => {
-        const stage = document.getElementById('treeStage');
-        stage.classList.remove('tree-shake');
-        void stage.offsetWidth;
-        stage.classList.add('tree-shake');
-        if (treeData?.isUnlocked) launchConfetti();
-        else showToast(`Cây đào đang giữ ${treeData?.wishCount || 0} bao lì xì chờ Giao thừa!`);
-      });
-
-      document.getElementById('ownerLoginBtn').addEventListener('click', () => {
-        document.getElementById('ownerCodeInput').value = localStorage.getItem(ownerKey) || '';
-        document.getElementById('ownerLogoutBtn').classList.toggle('hidden', !treeData?.isOwner);
-        openModal('ownerModal');
+      document.getElementById('editTreeTitleForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newTitle = document.getElementById('editTreeTitleInput').value.trim();
+        if (newTitle.length < 2) {
+          showToast('Tên cây đào phải có ít nhất 2 ký tự.');
+          return;
+        }
+        const saveBtn = document.getElementById('saveTreeTitleBtn');
+        saveBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/trees/${slug}`, {
+            method: 'PATCH',
+            headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ title: newTitle }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Không thể đổi tên cây đào.');
+          treeData.title = data.title;
+          document.title = `${data.title} — Gieo Lộc Đầu Năm`;
+          document.getElementById('treeTitle').textContent = data.title;
+          showToast('Đã cập nhật tên cây đào!');
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          saveBtn.disabled = false;
+        }
       });
 
       document.getElementById('ownerLogoutBtn').addEventListener('click', () => {
@@ -2473,7 +2574,7 @@
             ? (data.isOwner
                 ? '🎊 Bấm từng bao lì xì để lật đọc toàn bộ lời chúc và thả tim!'
                 : 'Bấm vào bao lì xì viền vàng của bạn để lật xem lại lời chúc đã gửi.')
-            : 'Bấm vào từng bao lì xì để xem sticker và thời gian còn lại đến lúc mở.';
+            : 'Bấm vào cây đào để rung sột soạt, hoặc bấm từng bao lì xì để xem thời gian mở khóa.';
 
           renderTreeEnvelopes();
 
